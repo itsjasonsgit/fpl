@@ -434,6 +434,7 @@
       <button type="button" role="tab" id="tab-teams" aria-selected="true" focusgroupstart>Teams &amp; H2H</button>
       <button type="button" role="tab" id="tab-players" aria-selected="false">Players &amp; Captaincy</button>
       <button type="button" role="tab" id="tab-xg" aria-selected="false">xG · xA · xCS</button>
+      <button type="button" role="tab" id="tab-nocap" aria-selected="false">No-Captain Ladder</button>
     </div>
 
     <div class="sr-only" role="status" id="sort-status"></div>
@@ -699,6 +700,74 @@
           </section>
         </div>
       </div>
+
+      <!-- PANEL 4: No-Captain H2H Ladder -->
+      <div role="tabpanel" id="panel-nocap" aria-labelledby="tab-nocap" hidden="until-found">
+        <div class="panel-inner">
+          <section class="kpi-grid" id="nc-kpi-grid" aria-label="No-Captain ladder highlights"></section>
+
+          <section class="card">
+            <div class="card-head">
+              <h2 class="card-title">No-Captain H2H Ladder (Per-Round Rescored)</h2>
+              <div class="card-head-right">
+                <div class="segmented" role="group" aria-label="Captain removal mode">
+                  <button type="button" data-ncmode="bonus" aria-pressed="true">No Armband Bonus (1×)</button>
+                  <button type="button" data-ncmode="full" aria-pressed="false">Remove Captain (0×)</button>
+                </div>
+              </div>
+            </div>
+            <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="nc-caption">
+              <table class="data-table wide" id="nc-table">
+                <caption id="nc-caption" class="sr-only">Head-to-Head Ladder with Captaincy Points Removed Per Round</caption>
+                <thead>
+                  <tr>
+                    <th scope="col" data-type="number" aria-sort="ascending" class="col-center" style="width:52px"><button type="button" commandfor="nc-table" command="--sort" aria-description="Sortable">New #</button></th>
+                    <th scope="col" data-type="number" class="col-center"><button type="button" commandfor="nc-table" command="--sort" aria-description="Sortable">Move</button></th>
+                    <th scope="col" data-type="number" class="col-center"><button type="button" commandfor="nc-table" command="--sort" aria-description="Sortable">Real #</button></th>
+                    <th scope="col" data-type="text" class="col-left sticky-col"><button type="button" commandfor="nc-table" command="--sort" aria-description="Sortable">Team</button></th>
+                    <th scope="col" data-type="number"><button type="button" commandfor="nc-table" command="--sort" aria-description="Sortable">Pts</button></th>
+                    <th scope="col" data-type="number"><button type="button" commandfor="nc-table" command="--sort" aria-description="Sortable">Pts Δ</button></th>
+                    <th scope="col" data-type="number"><button type="button" commandfor="nc-table" command="--sort" aria-description="Sortable">W-D-L</button></th>
+                    <th scope="col" data-type="number"><button type="button" commandfor="nc-table" command="--sort" aria-description="Sortable">Avg For</button></th>
+                    <th scope="col" data-type="number"><button type="button" commandfor="nc-table" command="--sort" aria-description="Sortable">Avg Agst</button></th>
+                    <th scope="col" data-type="number"><button type="button" commandfor="nc-table" command="--sort" aria-description="Sortable">Avg Diff</button></th>
+                    <th scope="col" data-type="number"><button type="button" commandfor="nc-table" command="--sort" aria-description="Sortable">Flips</button></th>
+                  </tr>
+                </thead>
+                <tbody id="nc-tbody"></tbody>
+              </table>
+            </div>
+            <div class="legend-bar" id="nc-note"></div>
+          </section>
+
+          <section class="card">
+            <div class="card-head">
+              <h2 class="card-title" id="nc-flips-title">Flipped H2H Matches</h2>
+              <div class="card-head-right">
+                <div class="segmented" role="group" aria-label="Flipped matches scope">
+                  <button type="button" data-ncscope="all" aria-pressed="true">All Flips</button>
+                  <button type="button" data-ncscope="team" aria-pressed="false">Selected Team</button>
+                </div>
+              </div>
+            </div>
+            <div class="table-wrapper tall-scroll" tabindex="0" role="region" aria-labelledby="nc-flips-caption">
+              <table class="data-table compact med" id="nc-flips-table">
+                <caption id="nc-flips-caption" class="sr-only">Matches whose H2H outcome changed without captaincy points</caption>
+                <thead>
+                  <tr>
+                    <th scope="col" class="col-center" style="width:60px">GW</th>
+                    <th scope="col" class="col-left">Matchup</th>
+                    <th scope="col">Real Score</th>
+                    <th scope="col">No-Capt Score</th>
+                    <th scope="col" class="col-left">Outcome Swing</th>
+                  </tr>
+                </thead>
+                <tbody id="nc-flips-tbody"></tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+      </div>
     </div>
   </main>
 
@@ -726,6 +795,8 @@
       const stabSortBtns = [...document.querySelectorAll('button[data-stab-sort]')];
       const pGroupBtns = [...document.querySelectorAll('button[data-pgroup]')];
       const xgScopeBtns = [...document.querySelectorAll('button[data-xgscope]')];
+      const ncModeBtns = [...document.querySelectorAll('button[data-ncmode]')];
+      const ncScopeBtns = [...document.querySelectorAll('button[data-ncscope]')];
       const tooltipEl = document.getElementById('seg-tooltip');
 
       const SORT_SVG = '<svg class="sort-icon" viewBox="0 0 12 12" fill="none" aria-hidden="true">' +
@@ -787,8 +858,9 @@
       const pbTable = document.getElementById('pb-table');
       const xgTeamTable = document.getElementById('xg-team-table');
       const xgPlayerTable = document.getElementById('xg-player-table');
+      const ncTable = document.getElementById('nc-table');
 
-      [leagueTable, stackTable, pbTable, xgTeamTable, xgPlayerTable].forEach(wireSortableTable);
+      [leagueTable, stackTable, pbTable, xgTeamTable, xgPlayerTable, ncTable].forEach(wireSortableTable);
 
       // Tabs (Modern Web Guidance)
       const tablist = document.querySelector('[role="tablist"]');
@@ -797,6 +869,7 @@
         document.getElementById('panel-teams'),
         document.getElementById('panel-players'),
         document.getElementById('panel-xg'),
+        document.getElementById('panel-nocap'),
       ];
       const hasFocusGroup = Object.hasOwn(HTMLElement.prototype, 'focusGroup');
 
@@ -839,6 +912,7 @@
       const leagueRowByEntry = new Map();
       const stackRowByEntry = new Map();
       const xgTeamRowByEntry = new Map();
+      const ncRowByEntry = new Map();
 
       const PALETTE = [
         '#2563eb', '#059669', '#d97706', '#7c3aed', '#e11d48', '#0891b2',
@@ -853,12 +927,15 @@
       let stabSort = 'steady';
       let pGroup = 'top10';
       let xgScope = 'team';
+      let ncMode = 'bonus';
+      let ncScope = 'all';
       let highlightPlayerId = null;
       let selectedEntry = HIGHLIGHT_ID;
       let latestMetrics = new Map();
       let latestRanked = [];
       let latestLeagueAvg = 0;
       let latestPlayerSummary = null;
+      let latestNoCap = null;
 
       // Pre-create stable rows for team tables so sorting moves existing DOM nodes
       function makeTeamTh(s) {
@@ -897,6 +974,14 @@
         tr3.addEventListener('click', () => selectTeam(s.entry));
         xgTeamTable.tBodies[0].appendChild(tr3);
         xgTeamRowByEntry.set(s.entry, tr3);
+
+        const tr4 = document.createElement('tr');
+        tr4.className = 'clickable' + (isYou ? ' is-you' : '');
+        tr4.dataset.entry = String(s.entry);
+        tr4.innerHTML = `<td class="col-center"></td><td class="col-center"></td><td class="col-center"></td>${makeTeamTh(s)}` + '<td></td>'.repeat(7);
+        tr4.addEventListener('click', () => selectTeam(s.entry));
+        ncTable.tBodies[0].appendChild(tr4);
+        ncRowByEntry.set(s.entry, tr4);
       }
 
       function sampleSD(vals) {
@@ -1197,6 +1282,7 @@
         latestPlayerSummary = computePlayerData(gws, ranked);
         renderPlayersTab();
         renderXgTab();
+        renderNoCapTab(gws, ranked);
       }
 
       function renderKPIs(ranked) {
@@ -1625,6 +1711,7 @@
         for (const [id, tr] of leagueRowByEntry.entries()) tr.classList.toggle('is-selected', id === entryId);
         for (const [id, tr] of stackRowByEntry.entries()) tr.classList.toggle('is-selected', id === entryId);
         for (const [id, tr] of xgTeamRowByEntry.entries()) tr.classList.toggle('is-selected', id === entryId);
+        for (const [id, tr] of ncRowByEntry.entries()) tr.classList.toggle('is-selected', id === entryId);
 
         document.getElementById('inspector-title').textContent = st.team;
         document.getElementById('inspector-manager').textContent = st.manager;
@@ -1680,6 +1767,178 @@
         }).join('');
       }
 
+      function computeNoCapLadder(gws, ranked) {
+        const gwSet = new Set(gws);
+        const matches = DATA.matches.filter(m => gwSet.has(m.gw));
+        const realMap = new Map(ranked.map(r => [r.entry, r]));
+
+        const teams = new Map();
+        for (const r of ranked) {
+          teams.set(r.entry, {
+            entry: r.entry, team: r.team, manager: r.manager,
+            realRank: r.rank, realPts: r.pts,
+            pts: 0, w: 0, d: 0, l: 0, pf: 0, pa: 0, played: 0,
+            flipsCount: 0, flipsWon: 0, flipsLost: 0,
+          });
+        }
+
+        const flips = [];
+        for (const m of matches) {
+          const gwS = String(m.gw);
+          const isLiveRow = liveEvent && m.gw === liveEvent.id && !m.w1 && !m.d1 && !m.l1;
+          const rw1 = isLiveRow ? (m.p1 > m.p2 ? 1 : 0) : m.w1;
+          const rd1 = isLiveRow ? (m.p1 === m.p2 ? 1 : 0) : m.d1;
+          const rl1 = isLiveRow ? (m.p1 < m.p2 ? 1 : 0) : m.l1;
+          const rw2 = isLiveRow ? (m.p2 > m.p1 ? 1 : 0) : m.w2;
+          const rd2 = isLiveRow ? (m.p2 === m.p1 ? 1 : 0) : m.d2;
+          const rl2 = isLiveRow ? (m.p2 < m.p1 ? 1 : 0) : m.l2;
+
+          const deductFor = eid => {
+            let d = 0;
+            const picks = DATA.picks?.[String(eid)]?.[gwS] || [];
+            const gwStats = DATA.pstats?.[gwS] || {};
+            for (const [el, mult] of picks) {
+              if (mult > 1) {
+                const pts = (gwStats[String(el)] || [0])[0];
+                d += ncMode === 'bonus' ? pts * (mult - 1) : pts * mult;
+              }
+            }
+            return d;
+          };
+
+          const d1 = deductFor(m.e1), d2 = deductFor(m.e2);
+          const p1 = m.p1 - d1, p2 = m.p2 - d2;
+          const w1 = p1 > p2 ? 1 : 0, dr1 = p1 === p2 ? 1 : 0, l1 = p1 < p2 ? 1 : 0;
+          const w2 = l1, dr2 = dr1, l2 = w1;
+
+          const flipped = (w1 !== rw1) || (dr1 !== rd1) || (l1 !== rl1);
+          if (flipped) {
+            const t1 = teamMeta.get(m.e1)?.team || String(m.e1);
+            const t2 = teamMeta.get(m.e2)?.team || String(m.e2);
+            const oldW = rw1 ? t1 : (rw2 ? t2 : 'Draw');
+            const newW = w1 ? t1 : (w2 ? t2 : 'Draw');
+            flips.push({
+              gw: m.gw, e1: m.e1, e2: m.e2, t1, t2,
+              realP1: m.p1, realP2: m.p2, newP1: p1, newP2: p2,
+              oldW, newW, d1, d2, live: isLiveRow,
+            });
+          }
+
+          for (const [me, pf, pa, w, dr, l, rw, rl] of [
+            [m.e1, p1, p2, w1, dr1, l1, rw1, rl1],
+            [m.e2, p2, p1, w2, dr2, l2, rw2, rl2],
+          ]) {
+            const st = teams.get(me);
+            if (!st) continue;
+            st.played += 1;
+            st.w += w; st.d += dr; st.l += l;
+            st.pts += w * 3 + dr;
+            st.pf += pf; st.pa += pa;
+            if (flipped) {
+              st.flipsCount += 1;
+              if (w && !rw) st.flipsWon += 1;
+              if (l && !rl) st.flipsLost += 1;
+            }
+          }
+        }
+
+        const ncRanked = [...teams.values()].sort((a, b) => (b.pts - a.pts) || (b.pf - a.pf) || (a.realRank - b.realRank));
+        ncRanked.forEach((st, i) => {
+          st.newRank = i + 1;
+          st.move = st.realRank - st.newRank;
+          st.ptsDelta = st.pts - st.realPts;
+          const n = Math.max(1, st.played);
+          st.avgFor = st.pf / n;
+          st.avgAgst = st.pa / n;
+          st.avgDiff = st.avgFor - st.avgAgst;
+        });
+
+        flips.sort((a, b) => b.gw - a.gw);
+        return { ncRanked, flips, totalMatches: matches.length };
+      }
+
+      function renderNoCapTab(gws, ranked) {
+        const res = computeNoCapLadder(gws, ranked);
+        latestNoCap = res;
+        const { ncRanked, flips, totalMatches } = res;
+
+        const leader = ncRanked[0];
+        const climber = [...ncRanked].sort((a, b) => (b.move - a.move) || (b.ptsDelta - a.ptsDelta))[0];
+        const faller = [...ncRanked].sort((a, b) => (a.move - b.move) || (a.ptsDelta - b.ptsDelta))[0];
+
+        const ncCards = [
+          { label: 'New #1 Ladder', st: leader, pill: `${leader.pts} pts`, cls: 'accent', sub: `Was #${leader.realRank} (${leader.move >= 0 ? '+' + leader.move : leader.move})` },
+          { label: 'Biggest Climber', st: climber, pill: climber.move > 0 ? `▲ +${climber.move}` : '0', cls: 'good', sub: `#${climber.realRank} → #${climber.newRank} (${fmtSigned(climber.ptsDelta, 0)} pts)` },
+          { label: 'Biggest Faller', st: faller, pill: faller.move < 0 ? `▼ ${faller.move}` : '0', cls: 'bad', sub: `#${faller.realRank} → #${faller.newRank} (${fmtSigned(faller.ptsDelta, 0)} pts)` },
+          { label: 'Matches Flipped', st: { entry: selectedEntry, team: `${flips.length} of ${totalMatches}`, manager: `${((flips.length / Math.max(1, totalMatches)) * 100).toFixed(1)}% of H2H ties` }, pill: ncMode === 'bonus' ? '1× Base' : '0× No Capt', cls: 'warn', sub: 'Rescored per round' },
+        ];
+
+        const ncKpiGrid = document.getElementById('nc-kpi-grid');
+        ncKpiGrid.innerHTML = ncCards.map(c =>
+          `<button type="button" class="kpi-card" data-entry="${c.st.entry}">` +
+            `<div class="kpi-label"><span>${c.label}</span><span class="pill ${c.cls}">${c.pill}</span></div>` +
+            `<div class="kpi-team">${escapeHtml(c.st.team)}</div>` +
+            `<div class="kpi-sub"><span>${escapeHtml(c.st.manager)}</span><span>${c.sub}</span></div>` +
+          `</button>`
+        ).join('');
+        for (const card of ncKpiGrid.querySelectorAll('.kpi-card')) {
+          card.addEventListener('click', () => selectTeam(Number(card.dataset.entry)));
+        }
+
+        for (const st of ncRanked) {
+          const tr = ncRowByEntry.get(st.entry);
+          tr.classList.toggle('is-selected', st.entry === selectedEntry);
+          const c = tr.cells;
+          c[0].dataset.value = String(st.newRank); c[0].innerHTML = `<strong>${st.newRank}</strong>`;
+          c[1].dataset.value = String(st.move);
+          c[1].innerHTML = st.move > 0
+            ? `<span class="pill good">▲ +${st.move}</span>`
+            : (st.move < 0 ? `<span class="pill bad">▼ ${st.move}</span>` : '<span class="pill neutral">—</span>');
+          c[2].dataset.value = String(st.realRank); c[2].innerHTML = `<span class="muted">${st.realRank}</span>`;
+          c[4].dataset.value = String(st.pts); c[4].innerHTML = `<strong>${st.pts}</strong>`;
+          c[5].dataset.value = String(st.ptsDelta); c[5].innerHTML = deltaPill(st.ptsDelta, 1, 0);
+          c[6].dataset.value = String(st.w * 100 + st.d); c[6].textContent = `${st.w}-${st.d}-${st.l}`;
+          c[7].dataset.value = st.avgFor.toFixed(4); c[7].innerHTML = `<strong>${st.avgFor.toFixed(1)}</strong>`;
+          c[8].dataset.value = st.avgAgst.toFixed(4); c[8].textContent = st.avgAgst.toFixed(1);
+          c[9].dataset.value = st.avgDiff.toFixed(4); c[9].innerHTML = `<span class="${st.avgDiff >= 0 ? 'pos' : 'neg'}">${fmtSigned(st.avgDiff)}</span>`;
+          c[10].dataset.value = String(st.flipsCount);
+          c[10].innerHTML = st.flipsCount ? `<span class="chip">${st.flipsCount}</span>` : '<span class="muted">0</span>';
+        }
+        applyCurrentSort(ncTable);
+
+        document.getElementById('nc-note').innerHTML = ncMode === 'bonus'
+          ? '<strong>No Armband Bonus (1×):</strong> Strips extra +1× captain/VC bonus &amp; +2× Triple Captain bonus every GW (captain keeps base 1× score; no VC fallback; no bench replacement; transfer hits kept).'
+          : '<strong>Remove Captain (0×):</strong> Removes captain (or promoted VC) score completely every GW (0 pts, 10-man squad; no VC fallback; no bench replacement; transfer hits kept).';
+
+        renderNoCapFlips();
+      }
+
+      function renderNoCapFlips() {
+        if (!latestNoCap) return;
+        const { flips } = latestNoCap;
+        const list = ncScope === 'team' ? flips.filter(f => f.e1 === selectedEntry || f.e2 === selectedEntry) : flips;
+        const selName = teamMeta.get(selectedEntry)?.team || 'Team';
+        document.getElementById('nc-flips-title').textContent =
+          ncScope === 'team' ? `Flipped Matches · ${selName} (${list.length})` : `All Flipped H2H Matches (${list.length})`;
+
+        const tb = document.getElementById('nc-flips-tbody');
+        if (!list.length) {
+          tb.innerHTML = '<tr><td colspan="5" class="col-left muted">No H2H match results changed in this window.</td></tr>';
+          return;
+        }
+        tb.innerHTML = list.map(f => {
+          const isYou = f.e1 === HIGHLIGHT_ID || f.e2 === HIGHLIGHT_ID;
+          const liveTag = f.live ? ' <span class="pill neutral">LIVE</span>' : '';
+          return `<tr class="${isYou ? 'is-you' : ''}">` +
+            `<td class="col-center">GW${f.gw}${liveTag}</td>` +
+            `<td class="col-left"><strong>${escapeHtml(f.t1)}</strong> <span class="muted">vs</span> <strong>${escapeHtml(f.t2)}</strong></td>` +
+            `<td class="muted">${f.realP1} – ${f.realP2}</td>` +
+            `<td><strong>${f.newP1} – ${f.newP2}</strong> <span class="muted">(-${f.d1}/-${f.d2})</span></td>` +
+            `<td class="col-left"><span class="muted">${escapeHtml(f.oldW)}</span> → <strong>${escapeHtml(f.newW)}</strong></td>` +
+          `</tr>`;
+        }).join('');
+      }
+
       function selectTeam(entryId) {
         selectedEntry = entryId;
         renderInspector(entryId);
@@ -1689,6 +1948,7 @@
         if (latestPlayerSummary && xgScope === 'team') {
           renderXgPlayerTable(latestPlayerSummary.teamRows, latestPlayerSummary.colorMap, latestPlayerSummary.allLeaguePlayers);
         }
+        if (ncScope === 'team') renderNoCapFlips();
       }
 
       for (const btn of windowButtons) {
@@ -1731,6 +1991,20 @@
           if (latestPlayerSummary) {
             renderXgPlayerTable(latestPlayerSummary.teamRows, latestPlayerSummary.colorMap, latestPlayerSummary.allLeaguePlayers);
           }
+        });
+      }
+      for (const btn of ncModeBtns) {
+        btn.addEventListener('click', () => {
+          ncMode = btn.dataset.ncmode;
+          for (const b of ncModeBtns) b.setAttribute('aria-pressed', String(b === btn));
+          renderNoCapTab(activeGWs(), latestRanked);
+        });
+      }
+      for (const btn of ncScopeBtns) {
+        btn.addEventListener('click', () => {
+          ncScope = btn.dataset.ncscope;
+          for (const b of ncScopeBtns) b.setAttribute('aria-pressed', String(b === btn));
+          renderNoCapFlips();
         });
       }
 
