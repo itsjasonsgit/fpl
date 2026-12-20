@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Pull historic FPL H2H league data + player picks into JSON/CSV and embed into index.html."""
+"""Pull historic FPL H2H league data, player picks, and xG/xA/xGC stats into JSON/CSV and embed into index.html."""
 
 import argparse
 import csv
@@ -19,6 +19,9 @@ BASE_URL = "https://fantasy.premierleague.com/api"
 ROOT_DIR = Path(__file__).resolve().parent
 OUT_DIR = ROOT_DIR / "data"
 HTML_PATH = ROOT_DIR / "index.html"
+
+GOAL_PTS = {"GKP": 10, "DEF": 6, "MID": 5, "FWD": 4}
+CS_PTS = {"GKP": 4, "DEF": 4, "MID": 1, "FWD": 0}
 
 
 def sample_sd(vals):
@@ -123,13 +126,14 @@ def pull_from_api():
 
 
 def pull_picks(payload: dict, players: dict):
-    """Fetch GW live player points + team picks, reusing cached finished GWs."""
+    """Fetch GW live player stats (pts, xG, xA, xGC, CS) + team picks, reusing cached finished GWs."""
     picks_path = OUT_DIR / f"league_{LEAGUE_ID}_picks.json"
     existing = {}
     if picks_path.exists():
         existing = json.loads(picks_path.read_text(encoding="utf-8"))
 
     live_pts = existing.get("live_pts", {})
+    live_stats = existing.get("live_stats", {})
     picks_data = existing.get("picks", {})
 
     finished_gws = {e["id"] for e in payload["events"] if e["finished"]}
@@ -138,12 +142,13 @@ def pull_picks(payload: dict, players: dict):
     )
     entries = [s["entry"] for s in payload["standings"]]
 
-    # Fetch missing or non-finished GW live points
     live_to_fetch = [
-        gw for gw in range(1, max_gw + 1) if str(gw) not in live_pts or gw not in finished_gws
+        gw
+        for gw in range(1, max_gw + 1)
+        if str(gw) not in live_stats or gw not in finished_gws
     ]
     if live_to_fetch:
-        print(f"Fetching live player points for GWs {live_to_fetch}...")
+        print(f"Fetching live player stats (xG/xA/xGC/CS) for GWs {live_to_fetch}...")
         with ThreadPoolExecutor(max_workers=6) as ex:
             futs = {ex.submit(fetch_json, f"event/{gw}/live/"): gw for gw in live_to_fetch}
             for f in as_completed(futs):
@@ -152,8 +157,21 @@ def pull_picks(payload: dict, players: dict):
                 live_pts[str(gw)] = {
                     str(el["id"]): el["stats"]["total_points"] for el in d["elements"]
                 }
+                live_stats[str(gw)] = {
+                    str(el["id"]): {
+                        "pts": el["stats"]["total_points"],
+                        "min": el["stats"]["minutes"],
+                        "g": el["stats"]["goals_scored"],
+                        "a": el["stats"]["assists"],
+                        "cs": el["stats"]["clean_sheets"],
+                        "gc": el["stats"]["goals_conceded"],
+                        "xg": float(el["stats"]["expected_goals"]),
+                        "xa": float(el["stats"]["expected_assists"]),
+                        "xgc": float(el["stats"]["expected_goals_conceded"]),
+                    }
+                    for el in d["elements"]
+                }
 
-    # Fetch missing or non-finished team-GW picks
     pick_tasks = []
     for e in entries:
         e_key = str(e)
@@ -182,7 +200,12 @@ def pull_picks(payload: dict, players: dict):
                     ],
                 }
 
-    return {"players": players, "live_pts": live_pts, "picks": picks_data}
+    return {
+        "players": players,
+        "live_pts": live_pts,
+        "live_stats": live_stats,
+        "picks": picks_data,
+    }
 
 
 def build_compact(payload: dict, picks_cache: dict) -> dict:
@@ -191,9 +214,11 @@ def build_compact(payload: dict, picks_cache: dict) -> dict:
     )
 
     used_player_ids = set()
+    used_pairs = set()
     team_gw_picks = {}
-    live_pts = picks_cache.get("live_pts", {})
+    live_stats = picks_cache.get("live_stats", {})
     picks_map = picks_cache.get("picks", {})
+    all_players = picks_cache.get("players", {})
 
     for s in payload["standings"]:
         eid = str(s["entry"])
@@ -202,16 +227,35 @@ def build_compact(payload: dict, picks_cache: dict) -> dict:
             rec = picks_map.get(eid, {}).get(str(gw))
             if not rec:
                 continue
-            gw_live = live_pts.get(str(gw), {})
             tuples = []
             for el_id, mult, _, _ in rec["picks"]:
-                used_player_ids.add(str(el_id))
-                pts = gw_live.get(str(el_id), 0)
-                tuples.append([el_id, pts, mult])
+                pid = str(el_id)
+                used_player_ids.add(pid)
+                used_pairs.add((str(gw), pid))
+                tuples.append([el_id, mult])
             gw_out[str(gw)] = tuples
         team_gw_picks[eid] = gw_out
 
-    all_players = picks_cache.get("players", {})
+    # Deduplicated per-GW player stats for only players fielded in this league:
+    # [pts, g, xg*100, a, xa*100, cs, xcs*100]
+    compact_pstats = {}
+    for gw_s, pid in sorted(used_pairs, key=lambda x: (int(x[0]), int(x[1]))):
+        st = live_stats.get(gw_s, {}).get(pid)
+        if not st:
+            continue
+        pos = all_players.get(pid, {}).get("pos", "")
+        el_cs = st["cs"] if pos != "FWD" else 0
+        el_xcs = math.exp(-st["xgc"]) if (pos != "FWD" and st["min"] >= 60) else 0.0
+        compact_pstats.setdefault(gw_s, {})[pid] = [
+            st["pts"],
+            st["g"],
+            round(st["xg"] * 100),
+            st["a"],
+            round(st["xa"] * 100),
+            el_cs,
+            round(el_xcs * 100),
+        ]
+
     compact_players = {
         pid: [
             all_players[pid]["name"],
@@ -280,6 +324,7 @@ def build_compact(payload: dict, picks_cache: dict) -> dict:
         },
         "players": compact_players,
         "picks": team_gw_picks,
+        "pstats": compact_pstats,
     }
 
 
@@ -297,7 +342,6 @@ def write_exports(payload: dict, picks_cache: dict):
     finished_gws = {e["id"] for e in payload["events"] if e["finished"]}
     completed = [m for m in payload["matches"] if m["event"] in finished_gws]
 
-    # Matches CSV
     matches_csv = OUT_DIR / f"league_{LEAGUE_ID}_matches.csv"
     with matches_csv.open("w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
@@ -333,7 +377,6 @@ def write_exports(payload: dict, picks_cache: dict):
             )
     print(f"Wrote {matches_csv}")
 
-    # Summary CSV (includes sample SD & min/max for both For and Against)
     teams = {}
     for s in payload["standings"]:
         teams[s["entry"]] = {
@@ -372,6 +415,10 @@ def write_exports(payload: dict, picks_cache: dict):
             t["scores_for"].append(pf)
             t["scores_against"].append(pa)
 
+    live_stats = picks_cache.get("live_stats", {})
+    picks_map = picks_cache.get("picks", {})
+    players_meta = picks_cache.get("players", {})
+
     summary_csv = OUT_DIR / f"league_{LEAGUE_ID}_summary.csv"
     with summary_csv.open("w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
@@ -398,6 +445,13 @@ def write_exports(payload: dict, picks_cache: dict):
                 "luck",
                 "hits",
                 "avg_bench",
+                "goals",
+                "xg",
+                "assists",
+                "xa",
+                "clean_sheets",
+                "xcs",
+                "xpts_delta",
             ]
         )
         for eid, t in sorted(teams.items(), key=lambda kv: kv[1]["rank"]):
@@ -421,6 +475,37 @@ def write_exports(payload: dict, picks_cache: dict):
             avg_bench = sum(g["points_on_bench"] for g in hist_gws) / max(
                 1, len(hist_gws)
             )
+
+            g_tot = xg_tot = a_tot = xa_tot = cs_tot = xcs_tot = xpts_delta = 0.0
+            for gw in sorted(finished_gws):
+                rec = picks_map.get(str(eid), {}).get(str(gw))
+                if not rec:
+                    continue
+                gw_s = live_stats.get(str(gw), {})
+                for el, mult, _, _ in rec["picks"]:
+                    pid = str(el)
+                    st = gw_s.get(pid)
+                    if not st:
+                        continue
+                    pos = players_meta.get(pid, {}).get("pos", "MID")
+                    el_cs = st["cs"] if pos != "FWD" else 0
+                    el_xcs = (
+                        math.exp(-st["xgc"])
+                        if (pos != "FWD" and st["min"] >= 60)
+                        else 0.0
+                    )
+                    g_tot += st["g"]
+                    xg_tot += st["xg"]
+                    a_tot += st["a"]
+                    xa_tot += st["xa"]
+                    cs_tot += el_cs
+                    xcs_tot += el_xcs
+                    xpts_delta += mult * (
+                        (st["g"] - st["xg"]) * GOAL_PTS.get(pos, 4)
+                        + (st["a"] - st["xa"]) * 3
+                        + (el_cs - el_xcs) * CS_PTS.get(pos, 0)
+                    )
+
             w.writerow(
                 [
                     t["rank"],
@@ -444,13 +529,21 @@ def write_exports(payload: dict, picks_cache: dict):
                     f"{t['pts'] - xpts:.2f}",
                     hits,
                     f"{avg_bench:.2f}",
+                    int(g_tot),
+                    f"{xg_tot:.2f}",
+                    int(a_tot),
+                    f"{xa_tot:.2f}",
+                    int(cs_tot),
+                    f"{xcs_tot:.2f}",
+                    f"{xpts_delta:.2f}",
                 ]
             )
     print(f"Wrote {summary_csv}")
 
-    # Inject compact JSON into index.html
     compact = build_compact(payload, picks_cache)
-    compact_json = json.dumps(compact, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    compact_json = json.dumps(
+        compact, ensure_ascii=False, separators=(",", ":")
+    ).replace("</", "<\\/")
     if HTML_PATH.exists():
         html = HTML_PATH.read_text(encoding="utf-8")
         pattern = r"<!-- FPL_DATA_START -->.*?<!-- FPL_DATA_END -->"
