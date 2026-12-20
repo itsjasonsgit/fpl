@@ -1,0 +1,1507 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EFL Championship — FPL H2H Analysis</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-alt: #f1f5f9;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --accent: #2563eb;
+      --accent-soft: rgba(37, 99, 235, 0.12);
+      --good: #15803d;
+      --good-soft: rgba(21, 128, 61, 0.12);
+      --bad: #b91c1c;
+      --bad-soft: rgba(185, 28, 28, 0.12);
+      --warn: #b45309;
+      --warn-soft: rgba(180, 83, 9, 0.14);
+      --you-bg: rgba(37, 99, 235, 0.08);
+      --selected-bg: rgba(37, 99, 235, 0.14);
+      --radius: 10px;
+      --shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0b1120;
+        --surface: #111827;
+        --surface-alt: #1e293b;
+        --border: #1f2937;
+        --text: #f1f5f9;
+        --muted: #94a3b8;
+        --accent: #60a5fa;
+        --accent-soft: rgba(96, 165, 250, 0.16);
+        --good: #4ade80;
+        --good-soft: rgba(74, 222, 128, 0.14);
+        --bad: #f87171;
+        --bad-soft: rgba(248, 113, 113, 0.14);
+        --warn: #fbbf24;
+        --warn-soft: rgba(251, 191, 36, 0.16);
+        --you-bg: rgba(96, 165, 250, 0.11);
+        --selected-bg: rgba(96, 165, 250, 0.18);
+        --shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+      }
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      font-size: 14px;
+      line-height: 1.45;
+      background: var(--bg);
+      color: var(--text);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .page {
+      max-width: 1260px;
+      margin: 0 auto;
+      padding: 20px 16px 48px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* Header */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .title-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--surface-alt);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    .chip.accent {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: transparent;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .segmented {
+      display: inline-flex;
+      padding: 3px;
+      border-radius: 8px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      gap: 2px;
+    }
+
+    .segmented button {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      min-height: 26px;
+      transition: background 120ms ease, color 120ms ease;
+    }
+
+    .segmented button:hover { color: var(--text); }
+
+    .segmented button[aria-pressed="true"] {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: var(--shadow);
+    }
+
+    .live-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      min-height: 34px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .live-toggle[aria-pressed="true"] {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    button:focus-visible, .table-wrapper:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    /* KPI Callouts */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 10px;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 11px 13px;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      color: inherit;
+      font: inherit;
+      box-shadow: var(--shadow);
+      transition: border-color 120ms ease;
+    }
+
+    .kpi-card:hover { border-color: var(--accent); }
+
+    .kpi-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .kpi-team {
+      font-size: 14px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .kpi-sub {
+      font-size: 12px;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    .kpi-sub span:first-child {
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .pill.good { background: var(--good-soft); color: var(--good); }
+    .pill.bad { background: var(--bad-soft); color: var(--bad); }
+    .pill.warn { background: var(--warn-soft); color: var(--warn); }
+    .pill.neutral { background: var(--surface-alt); color: var(--muted); }
+    .pill.accent { background: var(--accent-soft); color: var(--accent); }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .card-head {
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .card-title {
+      font-size: 14px;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    .card-head-right {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Sortable & Responsive Table */
+    .table-wrapper {
+      overflow: auto;
+      max-inline-size: 100%;
+      container-type: inline-size;
+    }
+
+    table.league-table {
+      width: 100%;
+      min-inline-size: 940px;
+      border-collapse: separate;
+      border-spacing: 0;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    table.league-table thead {
+      position: sticky;
+      inset-block-start: 0;
+      z-index: 2;
+      background: var(--surface-alt);
+    }
+
+    table.league-table th,
+    table.league-table td {
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border);
+      text-align: right;
+      white-space: nowrap;
+      vertical-align: middle;
+    }
+
+    table.league-table th:nth-child(1),
+    table.league-table td:nth-child(1) { text-align: center; width: 44px; }
+
+    table.league-table th:nth-child(2),
+    table.league-table td:nth-child(2) { text-align: left; }
+
+    table.league-table thead th {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      background: var(--surface-alt);
+    }
+
+    table.league-table thead th:has(> button) {
+      padding: 0;
+    }
+
+    table.league-table thead th > button {
+      width: 100%;
+      min-height: 36px;
+      padding: 9px 10px;
+      border: 0;
+      background: transparent;
+      color: inherit;
+      font: inherit;
+      display: inline-flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 4px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    table.league-table thead th:nth-child(1) > button { justify-content: center; }
+    table.league-table thead th:nth-child(2) > button { justify-content: flex-start; }
+
+    table.league-table thead th > button:hover { color: var(--text); }
+
+    table.league-table thead th[aria-sort] {
+      color: var(--accent);
+    }
+
+    .sort-icon {
+      width: 12px;
+      height: 12px;
+      flex: 0 0 auto;
+      opacity: 0.35;
+    }
+
+    th[aria-sort] .sort-icon { opacity: 1; }
+    th[aria-sort="ascending"] .sort-icon .arrow-down { opacity: 0.25; }
+    th[aria-sort="descending"] .sort-icon .arrow-up { opacity: 0.25; }
+
+    /* Sticky Team Column */
+    table.league-table thead th:nth-child(2) {
+      position: sticky;
+      inset-inline-start: 0;
+      z-index: 3;
+    }
+
+    table.league-table tbody th {
+      position: sticky;
+      inset-inline-start: 0;
+      z-index: 1;
+      text-align: left;
+      font-weight: 600;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+    }
+
+    table.league-table tbody tr {
+      cursor: pointer;
+      view-transition-name: match-element;
+    }
+
+    table.league-table tbody tr:hover td,
+    table.league-table tbody tr:hover th {
+      background: var(--surface-alt);
+    }
+
+    table.league-table tbody tr.is-you td,
+    table.league-table tbody tr.is-you th {
+      background: var(--you-bg);
+    }
+
+    table.league-table tbody tr.is-selected td,
+    table.league-table tbody tr.is-selected th {
+      background: var(--selected-bg);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      ::view-transition-group(*),
+      ::view-transition-old(*),
+      ::view-transition-new(*) {
+        animation: none;
+      }
+    }
+
+    .team-cell {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+      max-width: 185px;
+    }
+
+    .team-name-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 700;
+      font-size: 13px;
+    }
+
+    .team-name {
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .mgr-name {
+      font-size: 12px;
+      font-weight: 400;
+      color: var(--muted);
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .you-tag {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 0 5px;
+      border-radius: 4px;
+      background: var(--accent);
+      color: #ffffff;
+      line-height: 1.5;
+      flex: 0 0 auto;
+    }
+
+    /* Inline mini whisker bar for ±SD cells */
+    .sd-cell {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 3px;
+      min-width: 64px;
+    }
+
+    .sd-val {
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .mini-whisker {
+      position: relative;
+      width: 64px;
+      height: 8px;
+    }
+
+    .mini-whisker .mw-rail {
+      position: absolute;
+      left: 0; right: 0; top: 3.5px;
+      height: 1px;
+      background: var(--border);
+    }
+
+    .mini-whisker .mw-range {
+      position: absolute;
+      top: 3px;
+      height: 2px;
+      border-radius: 999px;
+      background: var(--muted);
+      opacity: 0.45;
+    }
+
+    .mini-whisker .mw-band {
+      position: absolute;
+      top: 1.5px;
+      height: 5px;
+      border-radius: 999px;
+    }
+
+    .mini-whisker .mw-band.for { background: var(--accent); opacity: 0.78; }
+    .mini-whisker .mw-band.agst { background: var(--warn); opacity: 0.82; }
+
+    .mini-whisker .mw-dot {
+      position: absolute;
+      top: 1px;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      transform: translateX(-50%);
+      background: var(--text);
+      border: 1px solid var(--surface);
+    }
+
+    .form-dots {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .dot {
+      width: 18px;
+      height: 18px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .dot.W { background: var(--good-soft); color: var(--good); }
+    .dot.L { background: var(--bad-soft); color: var(--bad); }
+    .dot.D { background: var(--surface-alt); color: var(--muted); }
+
+    /* Stability Whisker Chart */
+    .whisker-wrap {
+      padding: 10px 14px 12px;
+      overflow-x: auto;
+    }
+
+    svg.whisker-svg {
+      width: 100%;
+      min-width: 640px;
+      height: auto;
+      display: block;
+    }
+
+    .w-row { cursor: pointer; }
+    .w-row:hover .w-bg { opacity: 1; }
+
+    .legend-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px;
+      padding: 0 14px 12px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .lg-line { width: 16px; height: 2px; background: var(--muted); opacity: 0.6; }
+    .lg-band { width: 18px; height: 8px; border-radius: 999px; background: var(--accent); opacity: 0.45; }
+    .lg-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--text); }
+    .lg-gw { width: 5px; height: 5px; border-radius: 50%; background: var(--accent); opacity: 0.7; }
+
+    /* Lower Grid: Scatter + Inspector */
+    .lower-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+      gap: 16px;
+      align-items: start;
+    }
+
+    @media (max-width: 900px) {
+      .lower-grid { grid-template-columns: 1fr; }
+    }
+
+    .scatter-wrap {
+      padding: 12px 14px 14px;
+    }
+
+    svg.scatter {
+      width: 100%;
+      height: auto;
+      display: block;
+      overflow: visible;
+    }
+
+    .scatter-node { cursor: pointer; }
+    .scatter-node:hover circle { stroke-width: 3; }
+
+    /* Inspector */
+    .inspector-body {
+      padding: 12px 14px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .inspector-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .gw-strip-box {
+      position: relative;
+      height: 92px;
+      padding: 8px 6px 18px;
+      background: var(--surface-alt);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .gw-sd-band {
+      position: absolute;
+      left: 0; right: 0;
+      background: var(--accent-soft);
+      pointer-events: none;
+    }
+
+    .gw-avg-line {
+      position: absolute;
+      left: 0; right: 0;
+      border-top: 1.5px dashed var(--accent);
+      opacity: 0.7;
+      pointer-events: none;
+    }
+
+    .gw-avg-tag {
+      position: absolute;
+      right: 6px;
+      transform: translateY(-100%);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent);
+      pointer-events: none;
+    }
+
+    .gw-strip {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      gap: 4px;
+      align-items: end;
+      height: 100%;
+    }
+
+    .gw-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      height: 100%;
+      position: relative;
+    }
+
+    .gw-bar {
+      width: 100%;
+      max-width: 18px;
+      border-radius: 3px 3px 0 0;
+      min-height: 4px;
+    }
+
+    .gw-bar.W { background: var(--good); }
+    .gw-bar.L { background: var(--bad); }
+    .gw-bar.D { background: var(--muted); }
+
+    .gw-lbl {
+      position: absolute;
+      bottom: -16px;
+      font-size: 11px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .match-log-wrap {
+      max-height: 290px;
+      overflow: auto;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+
+    table.log-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    table.log-table th,
+    table.log-table td {
+      padding: 6px 8px;
+      border-bottom: 1px solid var(--border);
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    table.log-table th:nth-child(2),
+    table.log-table td:nth-child(2) { text-align: left; }
+
+    table.log-table thead th {
+      position: sticky;
+      top: 0;
+      background: var(--surface-alt);
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    table.log-table tbody tr:last-child td { border-bottom: 0; }
+
+    .pos { color: var(--good); font-weight: 700; }
+    .neg { color: var(--bad); font-weight: 700; }
+    .muted { color: var(--muted); }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="topbar">
+      <div class="title-group">
+        <h1 id="league-title">EFL Championship</h1>
+        <span class="chip" id="gw-chip">GW 1–15</span>
+        <span class="chip" id="avg-chip">League Avg —</span>
+        <span class="chip accent" id="teams-chip">16 Teams</span>
+      </div>
+      <div class="controls">
+        <div class="segmented" role="group" aria-label="Gameweek window">
+          <button type="button" data-window="all" aria-pressed="true">All</button>
+          <button type="button" data-window="10" aria-pressed="false">Last 10</button>
+          <button type="button" data-window="5" aria-pressed="false">Last 5</button>
+        </div>
+        <button type="button" id="live-toggle" class="live-toggle" aria-pressed="false">
+          <span class="live-dot" aria-hidden="true"></span>
+          <span id="live-toggle-label">+ Live GW16</span>
+        </button>
+      </div>
+    </header>
+
+    <section class="kpi-grid" id="kpi-grid" aria-label="League highlights"></section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2 class="card-title">H2H Table · Averages &amp; Variance (±SD)</h2>
+        <span class="chip">Click any header to sort · Click a row to inspect</span>
+      </div>
+      <div class="sr-only" role="status" id="sort-status"></div>
+      <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="table-caption">
+        <table class="league-table" id="league-table">
+          <caption id="table-caption" class="sr-only">EFL Championship Head-to-Head League Stats</caption>
+          <thead>
+            <tr>
+              <th scope="col" data-type="number" aria-sort="ascending">
+                <button type="button" commandfor="league-table" command="--sort" aria-description="Sortable">#</button>
+              </th>
+              <th scope="col" data-type="text">
+                <button type="button" commandfor="league-table" command="--sort" aria-description="Sortable">Team</button>
+              </th>
+              <th scope="col" data-type="number">
+                <button type="button" commandfor="league-table" command="--sort" aria-description="Sortable">Pts</button>
+              </th>
+              <th scope="col" data-type="number">
+                <button type="button" commandfor="league-table" command="--sort" aria-description="Sortable">W-D-L</button>
+              </th>
+              <th scope="col" data-type="number">
+                <button type="button" commandfor="league-table" command="--sort" aria-description="Sortable">Avg For</button>
+              </th>
+              <th scope="col" data-type="number">
+                <button type="button" commandfor="league-table" command="--sort" aria-description="Sortable">± For</button>
+              </th>
+              <th scope="col" data-type="number">
+                <button type="button" commandfor="league-table" command="--sort" aria-description="Sortable">Avg Agst</button>
+              </th>
+              <th scope="col" data-type="number">
+                <button type="button" commandfor="league-table" command="--sort" aria-description="Sortable">± Agst</button>
+              </th>
+              <th scope="col" data-type="number">
+                <button type="button" commandfor="league-table" command="--sort" aria-description="Sortable">Avg Diff</button>
+              </th>
+              <th scope="col" data-type="number">
+                <button type="button" commandfor="league-table" command="--sort" aria-description="Sortable">xPts</button>
+              </th>
+              <th scope="col" data-type="number">
+                <button type="button" commandfor="league-table" command="--sort" aria-description="Sortable">Luck</button>
+              </th>
+              <th scope="col" data-type="number">
+                <button type="button" commandfor="league-table" command="--sort" aria-description="Sortable">Hits</button>
+              </th>
+              <th scope="col" data-type="number">
+                <button type="button" commandfor="league-table" command="--sort" aria-description="Sortable">Bench</button>
+              </th>
+              <th scope="col">Last 5</th>
+            </tr>
+          </thead>
+          <tbody id="league-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Dedicated Score Stability Whisker Chart -->
+    <section class="card">
+      <div class="card-head">
+        <h2 class="card-title">Score Stability · Avg ± 1 SD &amp; Range</h2>
+        <div class="card-head-right">
+          <div class="segmented" role="group" aria-label="Stability metric">
+            <button type="button" data-stab-mode="for" aria-pressed="true">Score For</button>
+            <button type="button" data-stab-mode="agst" aria-pressed="false">Score Against</button>
+          </div>
+          <div class="segmented" role="group" aria-label="Stability sort order">
+            <button type="button" data-stab-sort="steady" aria-pressed="true">Most Stable</button>
+            <button type="button" data-stab-sort="wild" aria-pressed="false">Wildest</button>
+            <button type="button" data-stab-sort="avg" aria-pressed="false">Highest Avg</button>
+          </div>
+        </div>
+      </div>
+      <div class="whisker-wrap">
+        <svg id="whisker-svg" class="whisker-svg" viewBox="0 0 920 460" role="img" aria-label="Score stability whisker chart showing mean, standard deviation band, and min-max range per team"></svg>
+      </div>
+      <div class="legend-bar">
+        <span class="legend-item"><span class="lg-line"></span>Min–Max range</span>
+        <span class="legend-item"><span class="lg-band" id="legend-band"></span>Typical ±1 SD band</span>
+        <span class="legend-item"><span class="lg-dot"></span>Average</span>
+        <span class="legend-item"><span class="lg-gw" id="legend-gw"></span>Individual GW scores</span>
+      </div>
+    </section>
+
+    <section class="lower-grid">
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">Avg For vs. Avg Against</h2>
+          <span class="chip">Quadrants split at league avg</span>
+        </div>
+        <div class="scatter-wrap">
+          <svg id="scatter-svg" class="scatter" viewBox="0 0 520 350" role="img" aria-label="Scatter plot of average score for versus average score against"></svg>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title" id="inspector-title">Team Match Log</h2>
+          <span class="chip accent" id="inspector-manager">Select a team</span>
+        </div>
+        <div class="inspector-body">
+          <div class="inspector-chips" id="inspector-chips"></div>
+          <div class="gw-strip-box" id="gw-strip-box" aria-label="Gameweek scores bar strip with average and standard deviation band">
+            <div class="gw-sd-band" id="gw-sd-band"></div>
+            <div class="gw-avg-line" id="gw-avg-line"></div>
+            <span class="gw-avg-tag" id="gw-avg-tag"></span>
+            <div class="gw-strip" id="gw-strip"></div>
+          </div>
+          <div class="match-log-wrap">
+            <table class="log-table">
+              <thead>
+                <tr>
+                  <th>GW</th>
+                  <th>Opponent</th>
+                  <th>For</th>
+                  <th>Agst</th>
+                  <th>Diff</th>
+                  <th>Res</th>
+                  <th>Bench</th>
+                  <th>Hit</th>
+                </tr>
+              </thead>
+              <tbody id="log-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- FPL_DATA_START -->
+  <script id="fpl-data" type="application/json">{"fetched_at":"2026-12-20T03:24:05.943363+00:00","league_id":263830,"highlight_manager_id":2963978,"league_name":"EFL Championship","events":[{"id":1,"name":"Gameweek 1","deadline_time":"2026-08-21T17:30:00Z","finished":true,"data_checked":true,"is_current":false,"average_entry_score":50,"highest_score":131},{"id":2,"name":"Gameweek 2","deadline_time":"2026-08-28T17:30:00Z","finished":true,"data_checked":true,"is_current":false,"average_entry_score":81,"highest_score":161},{"id":3,"name":"Gameweek 3","deadline_time":"2026-09-04T17:30:00Z","finished":true,"data_checked":true,"is_current":false,"average_entry_score":51,"highest_score":119},{"id":4,"name":"Gameweek 4","deadline_time":"2026-09-12T12:30:00Z","finished":true,"data_checked":true,"is_current":false,"average_entry_score":69,"highest_score":151},{"id":5,"name":"Gameweek 5","deadline_time":"2026-09-18T17:30:00Z","finished":true,"data_checked":true,"is_current":false,"average_entry_score":48,"highest_score":126},{"id":6,"name":"Gameweek 6","deadline_time":"2026-10-10T10:00:00Z","finished":true,"data_checked":true,"is_current":false,"average_entry_score":58,"highest_score":131},{"id":7,"name":"Gameweek 7","deadline_time":"2026-10-17T10:00:00Z","finished":true,"data_checked":true,"is_current":false,"average_entry_score":59,"highest_score":122},{"id":8,"name":"Gameweek 8","deadline_time":"2026-10-23T17:30:00Z","finished":true,"data_checked":true,"is_current":false,"average_entry_score":45,"highest_score":120},{"id":9,"name":"Gameweek 9","deadline_time":"2026-10-31T11:00:00Z","finished":true,"data_checked":true,"is_current":false,"average_entry_score":47,"highest_score":122},{"id":10,"name":"Gameweek 10","deadline_time":"2026-11-06T18:30:00Z","finished":true,"data_checked":true,"is_current":false,"average_entry_score":55,"highest_score":139},{"id":11,"name":"Gameweek 11","deadline_time":"2026-11-21T11:00:00Z","finished":true,"data_checked":true,"is_current":false,"average_entry_score":35,"highest_score":106},{"id":12,"name":"Gameweek 12","deadline_time":"2026-11-27T18:30:00Z","finished":true,"data_checked":true,"is_current":false,"average_entry_score":46,"highest_score":115},{"id":13,"name":"Gameweek 13","deadline_time":"2026-12-01T18:30:00Z","finished":true,"data_checked":true,"is_current":false,"average_entry_score":43,"highest_score":111},{"id":14,"name":"Gameweek 14","deadline_time":"2026-12-05T11:00:00Z","finished":true,"data_checked":true,"is_current":false,"average_entry_score":48,"highest_score":122},{"id":15,"name":"Gameweek 15","deadline_time":"2026-12-12T13:30:00Z","finished":true,"data_checked":true,"is_current":false,"average_entry_score":55,"highest_score":145},{"id":16,"name":"Gameweek 16","deadline_time":"2026-12-19T11:00:00Z","finished":false,"data_checked":false,"is_current":true,"average_entry_score":38,"highest_score":112}],"standings":[{"entry":4341982,"team":"Park Jay-Sung","manager":"Sean Parker","rank":1,"last_rank":1,"total":30,"played":15,"w":10,"d":0,"l":5,"pf":935},{"entry":1825897,"team":"Vini Maybe?????","manager":"Erik Eklof","rank":2,"last_rank":2,"total":30,"played":15,"w":10,"d":0,"l":5,"pf":893},{"entry":4528474,"team":"saka potatoes","manager":"Jan Riordan","rank":3,"last_rank":3,"total":30,"played":15,"w":10,"d":0,"l":5,"pf":841},{"entry":1681477,"team":"The Bulldog!","manager":"Sam Wellman","rank":4,"last_rank":4,"total":27,"played":15,"w":9,"d":0,"l":6,"pf":895},{"entry":7441005,"team":"Da Toffees","manager":"Sam Ferris","rank":5,"last_rank":5,"total":27,"played":15,"w":9,"d":0,"l":6,"pf":844},{"entry":531923,"team":"Lord of the Ings","manager":"Angus Roby","rank":6,"last_rank":6,"total":25,"played":15,"w":8,"d":1,"l":6,"pf":856},{"entry":7519057,"team":"Cardiff-ornication","manager":"Ben Warrilow-McCarthy","rank":7,"last_rank":7,"total":24,"played":15,"w":8,"d":0,"l":7,"pf":979},{"entry":780167,"team":"The Will of D. Ligt","manager":"Matt Hamdorf","rank":8,"last_rank":8,"total":23,"played":15,"w":7,"d":2,"l":6,"pf":949},{"entry":7689777,"team":"Change Name","manager":"Trent West","rank":9,"last_rank":9,"total":21,"played":15,"w":7,"d":0,"l":8,"pf":863},{"entry":1439546,"team":"Gramazio's Gunners","manager":"Alessandro Gramazio","rank":10,"last_rank":10,"total":21,"played":15,"w":7,"d":0,"l":8,"pf":805},{"entry":2963978,"team":"J","manager":"Jason Lange","rank":11,"last_rank":11,"total":21,"played":15,"w":7,"d":0,"l":8,"pf":790},{"entry":4312209,"team":"Pique Blinders H2H","manager":"Ryan Griffiths","rank":12,"last_rank":12,"total":18,"played":15,"w":6,"d":0,"l":9,"pf":816},{"entry":4291449,"team":"jellied eel jack","manager":"Darren Riordan","rank":13,"last_rank":13,"total":18,"played":15,"w":6,"d":0,"l":9,"pf":795},{"entry":1389473,"team":"Bowen Arrow","manager":"Dan Riordan","rank":14,"last_rank":14,"total":16,"played":15,"w":5,"d":1,"l":9,"pf":889},{"entry":2345898,"team":"The Snifferdogs","manager":"Riley Gosling","rank":15,"last_rank":15,"total":14,"played":15,"w":4,"d":2,"l":9,"pf":780},{"entry":1189302,"team":"The Swarm United","manager":"jurgen joarder","rank":16,"last_rank":16,"total":12,"played":15,"w":4,"d":0,"l":11,"pf":807}],"matches":[{"gw":1,"e1":2345898,"p1":53,"w1":0,"d1":0,"l1":1,"e2":2963978,"p2":64,"w2":1,"d2":0,"l2":0},{"gw":1,"e1":1439546,"p1":67,"w1":1,"d1":0,"l1":0,"e2":7441005,"p2":41,"w2":0,"d2":0,"l2":1},{"gw":1,"e1":4341982,"p1":50,"w1":0,"d1":0,"l1":1,"e2":4528474,"p2":54,"w2":1,"d2":0,"l2":0},{"gw":1,"e1":531923,"p1":45,"w1":0,"d1":0,"l1":1,"e2":1389473,"p2":63,"w2":1,"d2":0,"l2":0},{"gw":1,"e1":1825897,"p1":55,"w1":1,"d1":0,"l1":0,"e2":780167,"p2":51,"w2":0,"d2":0,"l2":1},{"gw":1,"e1":7519057,"p1":58,"w1":0,"d1":0,"l1":1,"e2":4312209,"p2":65,"w2":1,"d2":0,"l2":0},{"gw":1,"e1":7689777,"p1":77,"w1":1,"d1":0,"l1":0,"e2":1189302,"p2":44,"w2":0,"d2":0,"l2":1},{"gw":1,"e1":4291449,"p1":56,"w1":0,"d1":0,"l1":1,"e2":1681477,"p2":62,"w2":1,"d2":0,"l2":0},{"gw":2,"e1":2963978,"p1":96,"w1":1,"d1":0,"l1":0,"e2":4291449,"p2":80,"w2":0,"d2":0,"l2":1},{"gw":2,"e1":1681477,"p1":76,"w1":0,"d1":0,"l1":1,"e2":7689777,"p2":100,"w2":1,"d2":0,"l2":0},{"gw":2,"e1":1189302,"p1":72,"w1":0,"d1":0,"l1":1,"e2":7519057,"p2":104,"w2":1,"d2":0,"l2":0},{"gw":2,"e1":4312209,"p1":64,"w1":0,"d1":0,"l1":1,"e2":1825897,"p2":84,"w2":1,"d2":0,"l2":0},{"gw":2,"e1":780167,"p1":113,"w1":0,"d1":1,"l1":0,"e2":531923,"p2":113,"w2":0,"d2":1,"l2":0},{"gw":2,"e1":1389473,"p1":128,"w1":1,"d1":0,"l1":0,"e2":4341982,"p2":104,"w2":0,"d2":0,"l2":1},{"gw":2,"e1":4528474,"p1":92,"w1":1,"d1":0,"l1":0,"e2":1439546,"p2":61,"w2":0,"d2":0,"l2":1},{"gw":2,"e1":7441005,"p1":101,"w1":1,"d1":0,"l1":0,"e2":2345898,"p2":70,"w2":0,"d2":0,"l2":1},{"gw":3,"e1":1439546,"p1":37,"w1":0,"d1":0,"l1":1,"e2":2963978,"p2":68,"w2":1,"d2":0,"l2":0},{"gw":3,"e1":4341982,"p1":57,"w1":1,"d1":0,"l1":0,"e2":2345898,"p2":52,"w2":0,"d2":0,"l2":1},{"gw":3,"e1":531923,"p1":51,"w1":1,"d1":0,"l1":0,"e2":7441005,"p2":42,"w2":0,"d2":0,"l2":1},{"gw":3,"e1":1825897,"p1":53,"w1":1,"d1":0,"l1":0,"e2":4528474,"p2":39,"w2":0,"d2":0,"l2":1},{"gw":3,"e1":7519057,"p1":61,"w1":1,"d1":0,"l1":0,"e2":1389473,"p2":50,"w2":0,"d2":0,"l2":1},{"gw":3,"e1":7689777,"p1":44,"w1":0,"d1":0,"l1":1,"e2":780167,"p2":60,"w2":1,"d2":0,"l2":0},{"gw":3,"e1":4291449,"p1":70,"w1":1,"d1":0,"l1":0,"e2":4312209,"p2":66,"w2":0,"d2":0,"l2":1},{"gw":3,"e1":1681477,"p1":51,"w1":0,"d1":0,"l1":1,"e2":1189302,"p2":61,"w2":1,"d2":0,"l2":0},{"gw":4,"e1":2963978,"p1":55,"w1":0,"d1":0,"l1":1,"e2":1681477,"p2":68,"w2":1,"d2":0,"l2":0},{"gw":4,"e1":1189302,"p1":44,"w1":0,"d1":0,"l1":1,"e2":4291449,"p2":63,"w2":1,"d2":0,"l2":0},{"gw":4,"e1":4312209,"p1":76,"w1":0,"d1":0,"l1":1,"e2":7689777,"p2":97,"w2":1,"d2":0,"l2":0},{"gw":4,"e1":780167,"p1":110,"w1":1,"d1":0,"l1":0,"e2":7519057,"p2":98,"w2":0,"d2":0,"l2":1},{"gw":4,"e1":1389473,"p1":82,"w1":0,"d1":0,"l1":1,"e2":1825897,"p2":93,"w2":1,"d2":0,"l2":0},{"gw":4,"e1":4528474,"p1":52,"w1":0,"d1":0,"l1":1,"e2":531923,"p2":91,"w2":1,"d2":0,"l2":0},{"gw":4,"e1":7441005,"p1":112,"w1":1,"d1":0,"l1":0,"e2":4341982,"p2":85,"w2":0,"d2":0,"l2":1},{"gw":4,"e1":2345898,"p1":58,"w1":0,"d1":0,"l1":1,"e2":1439546,"p2":81,"w2":1,"d2":0,"l2":0},{"gw":5,"e1":4341982,"p1":45,"w1":1,"d1":0,"l1":0,"e2":2963978,"p2":42,"w2":0,"d2":0,"l2":1},{"gw":5,"e1":531923,"p1":68,"w1":1,"d1":0,"l1":0,"e2":1439546,"p2":49,"w2":0,"d2":0,"l2":1},{"gw":5,"e1":1825897,"p1":55,"w1":0,"d1":0,"l1":1,"e2":2345898,"p2":61,"w2":1,"d2":0,"l2":0},{"gw":5,"e1":7519057,"p1":54,"w1":0,"d1":0,"l1":1,"e2":7441005,"p2":55,"w2":1,"d2":0,"l2":0},{"gw":5,"e1":7689777,"p1":60,"w1":1,"d1":0,"l1":0,"e2":4528474,"p2":58,"w2":0,"d2":0,"l2":1},{"gw":5,"e1":4291449,"p1":52,"w1":0,"d1":0,"l1":1,"e2":1389473,"p2":60,"w2":1,"d2":0,"l2":0},{"gw":5,"e1":1681477,"p1":32,"w1":0,"d1":0,"l1":1,"e2":780167,"p2":44,"w2":1,"d2":0,"l2":0},{"gw":5,"e1":1189302,"p1":37,"w1":0,"d1":0,"l1":1,"e2":4312209,"p2":40,"w2":1,"d2":0,"l2":0},{"gw":6,"e1":2963978,"p1":54,"w1":1,"d1":0,"l1":0,"e2":1189302,"p2":41,"w2":0,"d2":0,"l2":1},{"gw":6,"e1":4312209,"p1":77,"w1":1,"d1":0,"l1":0,"e2":1681477,"p2":71,"w2":0,"d2":0,"l2":1},{"gw":6,"e1":780167,"p1":73,"w1":1,"d1":0,"l1":0,"e2":4291449,"p2":62,"w2":0,"d2":0,"l2":1},{"gw":6,"e1":1389473,"p1":66,"w1":1,"d1":0,"l1":0,"e2":7689777,"p2":61,"w2":0,"d2":0,"l2":1},{"gw":6,"e1":4528474,"p1":82,"w1":1,"d1":0,"l1":0,"e2":7519057,"p2":73,"w2":0,"d2":0,"l2":1},{"gw":6,"e1":7441005,"p1":37,"w1":0,"d1":0,"l1":1,"e2":1825897,"p2":50,"w2":1,"d2":0,"l2":0},{"gw":6,"e1":2345898,"p1":45,"w1":0,"d1":0,"l1":1,"e2":531923,"p2":48,"w2":1,"d2":0,"l2":0},{"gw":6,"e1":1439546,"p1":55,"w1":0,"d1":0,"l1":1,"e2":4341982,"p2":67,"w2":1,"d2":0,"l2":0},{"gw":7,"e1":531923,"p1":56,"w1":1,"d1":0,"l1":0,"e2":2963978,"p2":44,"w2":0,"d2":0,"l2":1},{"gw":7,"e1":1825897,"p1":61,"w1":0,"d1":0,"l1":1,"e2":4341982,"p2":63,"w2":1,"d2":0,"l2":0},{"gw":7,"e1":7519057,"p1":77,"w1":1,"d1":0,"l1":0,"e2":1439546,"p2":58,"w2":0,"d2":0,"l2":1},{"gw":7,"e1":7689777,"p1":57,"w1":0,"d1":0,"l1":1,"e2":2345898,"p2":58,"w2":1,"d2":0,"l2":0},{"gw":7,"e1":4291449,"p1":44,"w1":0,"d1":0,"l1":1,"e2":7441005,"p2":61,"w2":1,"d2":0,"l2":0},{"gw":7,"e1":1681477,"p1":64,"w1":1,"d1":0,"l1":0,"e2":4528474,"p2":53,"w2":0,"d2":0,"l2":1},{"gw":7,"e1":1189302,"p1":80,"w1":1,"d1":0,"l1":0,"e2":1389473,"p2":57,"w2":0,"d2":0,"l2":1},{"gw":7,"e1":4312209,"p1":77,"w1":1,"d1":0,"l1":0,"e2":780167,"p2":69,"w2":0,"d2":0,"l2":1},{"gw":8,"e1":2963978,"p1":44,"w1":0,"d1":0,"l1":1,"e2":4312209,"p2":48,"w2":1,"d2":0,"l2":0},{"gw":8,"e1":780167,"p1":39,"w1":0,"d1":0,"l1":1,"e2":1189302,"p2":71,"w2":1,"d2":0,"l2":0},{"gw":8,"e1":1389473,"p1":38,"w1":0,"d1":0,"l1":1,"e2":1681477,"p2":59,"w2":1,"d2":0,"l2":0},{"gw":8,"e1":4528474,"p1":31,"w1":0,"d1":0,"l1":1,"e2":4291449,"p2":48,"w2":1,"d2":0,"l2":0},{"gw":8,"e1":7441005,"p1":34,"w1":0,"d1":0,"l1":1,"e2":7689777,"p2":55,"w2":1,"d2":0,"l2":0},{"gw":8,"e1":2345898,"p1":26,"w1":0,"d1":0,"l1":1,"e2":7519057,"p2":64,"w2":1,"d2":0,"l2":0},{"gw":8,"e1":1439546,"p1":27,"w1":0,"d1":0,"l1":1,"e2":1825897,"p2":58,"w2":1,"d2":0,"l2":0},{"gw":8,"e1":4341982,"p1":61,"w1":1,"d1":0,"l1":0,"e2":531923,"p2":38,"w2":0,"d2":0,"l2":1},{"gw":9,"e1":1825897,"p1":54,"w1":0,"d1":0,"l1":1,"e2":2963978,"p2":55,"w2":1,"d2":0,"l2":0},{"gw":9,"e1":7519057,"p1":54,"w1":0,"d1":0,"l1":1,"e2":531923,"p2":68,"w2":1,"d2":0,"l2":0},{"gw":9,"e1":7689777,"p1":55,"w1":0,"d1":0,"l1":1,"e2":4341982,"p2":61,"w2":1,"d2":0,"l2":0},{"gw":9,"e1":4291449,"p1":46,"w1":0,"d1":0,"l1":1,"e2":1439546,"p2":55,"w2":1,"d2":0,"l2":0},{"gw":9,"e1":1681477,"p1":55,"w1":1,"d1":0,"l1":0,"e2":2345898,"p2":52,"w2":0,"d2":0,"l2":1},{"gw":9,"e1":1189302,"p1":63,"w1":1,"d1":0,"l1":0,"e2":7441005,"p2":51,"w2":0,"d2":0,"l2":1},{"gw":9,"e1":4312209,"p1":55,"w1":0,"d1":0,"l1":1,"e2":4528474,"p2":59,"w2":1,"d2":0,"l2":0},{"gw":9,"e1":780167,"p1":69,"w1":1,"d1":0,"l1":0,"e2":1389473,"p2":48,"w2":0,"d2":0,"l2":1},{"gw":10,"e1":2963978,"p1":43,"w1":0,"d1":0,"l1":1,"e2":780167,"p2":64,"w2":1,"d2":0,"l2":0},{"gw":10,"e1":1389473,"p1":76,"w1":1,"d1":0,"l1":0,"e2":4312209,"p2":58,"w2":0,"d2":0,"l2":1},{"gw":10,"e1":4528474,"p1":54,"w1":1,"d1":0,"l1":0,"e2":1189302,"p2":37,"w2":0,"d2":0,"l2":1},{"gw":10,"e1":7441005,"p1":66,"w1":1,"d1":0,"l1":0,"e2":1681477,"p2":58,"w2":0,"d2":0,"l2":1},{"gw":10,"e1":2345898,"p1":48,"w1":0,"d1":0,"l1":1,"e2":4291449,"p2":54,"w2":1,"d2":0,"l2":0},{"gw":10,"e1":1439546,"p1":54,"w1":1,"d1":0,"l1":0,"e2":7689777,"p2":45,"w2":0,"d2":0,"l2":1},{"gw":10,"e1":4341982,"p1":76,"w1":1,"d1":0,"l1":0,"e2":7519057,"p2":65,"w2":0,"d2":0,"l2":1},{"gw":10,"e1":531923,"p1":66,"w1":0,"d1":0,"l1":1,"e2":1825897,"p2":75,"w2":1,"d2":0,"l2":0},{"gw":11,"e1":7519057,"p1":44,"w1":0,"d1":0,"l1":1,"e2":2963978,"p2":65,"w2":1,"d2":0,"l2":0},{"gw":11,"e1":7689777,"p1":32,"w1":0,"d1":0,"l1":1,"e2":1825897,"p2":40,"w2":1,"d2":0,"l2":0},{"gw":11,"e1":4291449,"p1":27,"w1":1,"d1":0,"l1":0,"e2":531923,"p2":25,"w2":0,"d2":0,"l2":1},{"gw":11,"e1":1681477,"p1":39,"w1":1,"d1":0,"l1":0,"e2":4341982,"p2":31,"w2":0,"d2":0,"l2":1},{"gw":11,"e1":1189302,"p1":28,"w1":0,"d1":0,"l1":1,"e2":1439546,"p2":36,"w2":1,"d2":0,"l2":0},{"gw":11,"e1":4312209,"p1":29,"w1":0,"d1":0,"l1":1,"e2":2345898,"p2":38,"w2":1,"d2":0,"l2":0},{"gw":11,"e1":780167,"p1":35,"w1":0,"d1":0,"l1":1,"e2":7441005,"p2":37,"w2":1,"d2":0,"l2":0},{"gw":11,"e1":1389473,"p1":22,"w1":0,"d1":0,"l1":1,"e2":4528474,"p2":26,"w2":1,"d2":0,"l2":0},{"gw":12,"e1":2963978,"p1":53,"w1":1,"d1":0,"l1":0,"e2":1389473,"p2":50,"w2":0,"d2":0,"l2":1},{"gw":12,"e1":4528474,"p1":63,"w1":1,"d1":0,"l1":0,"e2":780167,"p2":50,"w2":0,"d2":0,"l2":1},{"gw":12,"e1":7441005,"p1":44,"w1":1,"d1":0,"l1":0,"e2":4312209,"p2":39,"w2":0,"d2":0,"l2":1},{"gw":12,"e1":2345898,"p1":59,"w1":1,"d1":0,"l1":0,"e2":1189302,"p2":38,"w2":0,"d2":0,"l2":1},{"gw":12,"e1":1439546,"p1":62,"w1":0,"d1":0,"l1":1,"e2":1681477,"p2":65,"w2":1,"d2":0,"l2":0},{"gw":12,"e1":4341982,"p1":46,"w1":1,"d1":0,"l1":0,"e2":4291449,"p2":34,"w2":0,"d2":0,"l2":1},{"gw":12,"e1":531923,"p1":49,"w1":0,"d1":0,"l1":1,"e2":7689777,"p2":52,"w2":1,"d2":0,"l2":0},{"gw":12,"e1":1825897,"p1":40,"w1":0,"d1":0,"l1":1,"e2":7519057,"p2":57,"w2":1,"d2":0,"l2":0},{"gw":13,"e1":7689777,"p1":40,"w1":1,"d1":0,"l1":0,"e2":2963978,"p2":23,"w2":0,"d2":0,"l2":1},{"gw":13,"e1":4291449,"p1":32,"w1":0,"d1":0,"l1":1,"e2":7519057,"p2":65,"w2":1,"d2":0,"l2":0},{"gw":13,"e1":1681477,"p1":73,"w1":1,"d1":0,"l1":0,"e2":1825897,"p2":34,"w2":0,"d2":0,"l2":1},{"gw":13,"e1":1189302,"p1":38,"w1":0,"d1":0,"l1":1,"e2":531923,"p2":41,"w2":1,"d2":0,"l2":0},{"gw":13,"e1":4312209,"p1":44,"w1":1,"d1":0,"l1":0,"e2":4341982,"p2":30,"w2":0,"d2":0,"l2":1},{"gw":13,"e1":780167,"p1":51,"w1":1,"d1":0,"l1":0,"e2":1439546,"p2":38,"w2":0,"d2":0,"l2":1},{"gw":13,"e1":1389473,"p1":56,"w1":0,"d1":1,"l1":0,"e2":2345898,"p2":56,"w2":0,"d2":1,"l2":0},{"gw":13,"e1":4528474,"p1":51,"w1":1,"d1":0,"l1":0,"e2":7441005,"p2":46,"w2":0,"d2":0,"l2":1},{"gw":14,"e1":2963978,"p1":40,"w1":0,"d1":0,"l1":1,"e2":4528474,"p2":66,"w2":1,"d2":0,"l2":0},{"gw":14,"e1":7441005,"p1":63,"w1":1,"d1":0,"l1":0,"e2":1389473,"p2":41,"w2":0,"d2":0,"l2":1},{"gw":14,"e1":2345898,"p1":45,"w1":0,"d1":1,"l1":0,"e2":780167,"p2":45,"w2":0,"d2":1,"l2":0},{"gw":14,"e1":1439546,"p1":56,"w1":1,"d1":0,"l1":0,"e2":4312209,"p2":33,"w2":0,"d2":0,"l2":1},{"gw":14,"e1":4341982,"p1":79,"w1":1,"d1":0,"l1":0,"e2":1189302,"p2":75,"w2":0,"d2":0,"l2":1},{"gw":14,"e1":531923,"p1":46,"w1":0,"d1":0,"l1":1,"e2":1681477,"p2":65,"w2":1,"d2":0,"l2":0},{"gw":14,"e1":1825897,"p1":38,"w1":1,"d1":0,"l1":0,"e2":4291449,"p2":37,"w2":0,"d2":0,"l2":1},{"gw":14,"e1":7519057,"p1":44,"w1":1,"d1":0,"l1":0,"e2":7689777,"p2":41,"w2":0,"d2":0,"l2":1},{"gw":15,"e1":7441005,"p1":54,"w1":1,"d1":0,"l1":0,"e2":2963978,"p2":44,"w2":0,"d2":0,"l2":1},{"gw":15,"e1":2345898,"p1":59,"w1":0,"d1":0,"l1":1,"e2":4528474,"p2":61,"w2":1,"d2":0,"l2":0},{"gw":15,"e1":1439546,"p1":69,"w1":1,"d1":0,"l1":0,"e2":1389473,"p2":52,"w2":0,"d2":0,"l2":1},{"gw":15,"e1":4341982,"p1":80,"w1":1,"d1":0,"l1":0,"e2":780167,"p2":76,"w2":0,"d2":0,"l2":1},{"gw":15,"e1":531923,"p1":51,"w1":1,"d1":0,"l1":0,"e2":4312209,"p2":45,"w2":0,"d2":0,"l2":1},{"gw":15,"e1":1825897,"p1":103,"w1":1,"d1":0,"l1":0,"e2":1189302,"p2":78,"w2":0,"d2":0,"l2":1},{"gw":15,"e1":7519057,"p1":61,"w1":1,"d1":0,"l1":0,"e2":1681477,"p2":57,"w2":0,"d2":0,"l2":1},{"gw":15,"e1":7689777,"p1":47,"w1":0,"d1":0,"l1":1,"e2":4291449,"p2":90,"w2":1,"d2":0,"l2":0},{"gw":16,"e1":2345898,"p1":72,"w1":0,"d1":0,"l1":0,"e2":2963978,"p2":46,"w2":0,"d2":0,"l2":0},{"gw":16,"e1":1439546,"p1":36,"w1":0,"d1":0,"l1":0,"e2":7441005,"p2":34,"w2":0,"d2":0,"l2":0},{"gw":16,"e1":4341982,"p1":41,"w1":0,"d1":0,"l1":0,"e2":4528474,"p2":58,"w2":0,"d2":0,"l2":0},{"gw":16,"e1":531923,"p1":47,"w1":0,"d1":0,"l1":0,"e2":1389473,"p2":68,"w2":0,"d2":0,"l2":0},{"gw":16,"e1":1825897,"p1":34,"w1":0,"d1":0,"l1":0,"e2":780167,"p2":54,"w2":0,"d2":0,"l2":0},{"gw":16,"e1":7519057,"p1":83,"w1":0,"d1":0,"l1":0,"e2":4312209,"p2":37,"w2":0,"d2":0,"l2":0},{"gw":16,"e1":7689777,"p1":61,"w1":0,"d1":0,"l1":0,"e2":1189302,"p2":66,"w2":0,"d2":0,"l2":0},{"gw":16,"e1":4291449,"p1":40,"w1":0,"d1":0,"l1":0,"e2":1681477,"p2":65,"w2":0,"d2":0,"l2":0}],"histories":{"4341982":{"gws":[{"gw":1,"pts":50,"cost":0,"bench":7,"or":4383525},{"gw":2,"pts":104,"cost":0,"bench":25,"or":1568336},{"gw":3,"pts":57,"cost":0,"bench":8,"or":1240844},{"gw":4,"pts":85,"cost":0,"bench":2,"or":909264},{"gw":5,"pts":45,"cost":0,"bench":23,"or":1162645},{"gw":6,"pts":67,"cost":0,"bench":17,"or":1156782},{"gw":7,"pts":63,"cost":0,"bench":7,"or":1369903},{"gw":8,"pts":61,"cost":0,"bench":3,"or":824592},{"gw":9,"pts":61,"cost":0,"bench":2,"or":697889},{"gw":10,"pts":76,"cost":0,"bench":9,"or":435323},{"gw":11,"pts":31,"cost":0,"bench":4,"or":550048},{"gw":12,"pts":46,"cost":0,"bench":5,"or":688244},{"gw":13,"pts":34,"cost":4,"bench":10,"or":1179612},{"gw":14,"pts":79,"cost":0,"bench":13,"or":504300},{"gw":15,"pts":80,"cost":0,"bench":0,"or":310341},{"gw":16,"pts":41,"cost":0,"bench":6,"or":464477}],"chips":[{"gw":3,"name":"3xc"},{"gw":4,"name":"wildcard"},{"gw":15,"name":"bboost"},{"gw":16,"name":"freehit"}]},"1825897":{"gws":[{"gw":1,"pts":55,"cost":0,"bench":2,"or":2935782},{"gw":2,"pts":84,"cost":0,"bench":8,"or":3421950},{"gw":3,"pts":53,"cost":0,"bench":10,"or":3299514},{"gw":4,"pts":93,"cost":0,"bench":10,"or":1569102},{"gw":5,"pts":55,"cost":0,"bench":10,"or":1228331},{"gw":6,"pts":50,"cost":0,"bench":15,"or":2195350},{"gw":7,"pts":65,"cost":4,"bench":0,"or":2455422},{"gw":8,"pts":58,"cost":0,"bench":12,"or":1811876},{"gw":9,"pts":54,"cost":0,"bench":22,"or":1761928},{"gw":10,"pts":75,"cost":0,"bench":7,"or":1238450},{"gw":11,"pts":40,"cost":0,"bench":15,"or":1123622},{"gw":12,"pts":40,"cost":0,"bench":13,"or":1488592},{"gw":13,"pts":34,"cost":0,"bench":9,"or":1989878},{"gw":14,"pts":38,"cost":0,"bench":13,"or":2390596},{"gw":15,"pts":103,"cost":0,"bench":3,"or":1055256},{"gw":16,"pts":34,"cost":0,"bench":14,"or":1475866}],"chips":[{"gw":3,"name":"wildcard"},{"gw":4,"name":"3xc"},{"gw":7,"name":"bboost"}]},"4528474":{"gws":[{"gw":1,"pts":54,"cost":0,"bench":1,"or":3208418},{"gw":2,"pts":92,"cost":0,"bench":13,"or":2511239},{"gw":3,"pts":39,"cost":0,"bench":16,"or":4210914},{"gw":4,"pts":52,"cost":0,"bench":2,"or":5928244},{"gw":5,"pts":58,"cost":0,"bench":17,"or":4937250},{"gw":6,"pts":82,"cost":0,"bench":10,"or":3092019},{"gw":7,"pts":53,"cost":0,"bench":0,"or":3745932},{"gw":8,"pts":31,"cost":0,"bench":2,"or":4736662},{"gw":9,"pts":59,"cost":0,"bench":16,"or":4041693},{"gw":10,"pts":54,"cost":0,"bench":2,"or":4172750},{"gw":11,"pts":26,"cost":0,"bench":14,"or":4692526},{"gw":12,"pts":63,"cost":0,"bench":8,"or":3894934},{"gw":13,"pts":51,"cost":0,"bench":2,"or":3638516},{"gw":14,"pts":66,"cost":0,"bench":3,"or":2804461},{"gw":15,"pts":61,"cost":0,"bench":9,"or":2816112},{"gw":16,"pts":58,"cost":0,"bench":0,"or":2360961}],"chips":[{"gw":5,"name":"wildcard"},{"gw":11,"name":"3xc"},{"gw":16,"name":"bboost"}]},"1681477":{"gws":[{"gw":1,"pts":62,"cost":0,"bench":0,"or":1436683},{"gw":2,"pts":76,"cost":0,"bench":12,"or":3482015},{"gw":3,"pts":51,"cost":0,"bench":7,"or":3687341},{"gw":4,"pts":68,"cost":0,"bench":12,"or":4010916},{"gw":5,"pts":32,"cost":0,"bench":13,"or":5480743},{"gw":6,"pts":71,"cost":0,"bench":4,"or":4398394},{"gw":7,"pts":64,"cost":0,"bench":6,"or":4159904},{"gw":8,"pts":59,"cost":0,"bench":16,"or":3313350},{"gw":9,"pts":59,"cost":4,"bench":30,"or":3017762},{"gw":10,"pts":58,"cost":0,"bench":9,"or":3034070},{"gw":11,"pts":39,"cost":0,"bench":12,"or":2881683},{"gw":12,"pts":69,"cost":4,"bench":14,"or":2183108},{"gw":13,"pts":73,"cost":0,"bench":13,"or":1273514},{"gw":14,"pts":65,"cost":0,"bench":8,"or":837809},{"gw":15,"pts":57,"cost":0,"bench":4,"or":1010002},{"gw":16,"pts":65,"cost":0,"bench":23,"or":716034}],"chips":[{"gw":1,"name":"bboost"},{"gw":2,"name":"wildcard"},{"gw":3,"name":"3xc"}]},"7441005":{"gws":[{"gw":1,"pts":41,"cost":0,"bench":0,"or":6875541},{"gw":2,"pts":101,"cost":0,"bench":0,"or":2944993},{"gw":3,"pts":42,"cost":0,"bench":1,"or":4306482},{"gw":4,"pts":112,"cost":0,"bench":0,"or":903369},{"gw":5,"pts":55,"cost":0,"bench":0,"or":681210},{"gw":6,"pts":37,"cost":0,"bench":0,"or":2303406},{"gw":7,"pts":61,"cost":0,"bench":3,"or":2537012},{"gw":8,"pts":34,"cost":0,"bench":0,"or":3285554},{"gw":9,"pts":51,"cost":0,"bench":0,"or":3207866},{"gw":10,"pts":66,"cost":0,"bench":0,"or":2804052},{"gw":11,"pts":37,"cost":0,"bench":0,"or":2753435},{"gw":12,"pts":44,"cost":0,"bench":0,"or":2997945},{"gw":13,"pts":46,"cost":0,"bench":8,"or":3022112},{"gw":14,"pts":63,"cost":0,"bench":0,"or":2362109},{"gw":15,"pts":54,"cost":0,"bench":0,"or":2680480},{"gw":16,"pts":34,"cost":0,"bench":4,"or":3124206}],"chips":[{"gw":4,"name":"freehit"},{"gw":7,"name":"wildcard"}]},"531923":{"gws":[{"gw":1,"pts":45,"cost":0,"bench":16,"or":5859109},{"gw":2,"pts":113,"cost":0,"bench":19,"or":1213143},{"gw":3,"pts":51,"cost":0,"bench":19,"or":1427529},{"gw":4,"pts":91,"cost":0,"bench":7,"or":731330},{"gw":5,"pts":68,"cost":0,"bench":23,"or":227312},{"gw":6,"pts":48,"cost":0,"bench":24,"or":826456},{"gw":7,"pts":56,"cost":0,"bench":17,"or":1331137},{"gw":8,"pts":38,"cost":0,"bench":4,"or":1748969},{"gw":9,"pts":68,"cost":0,"bench":1,"or":1149183},{"gw":10,"pts":66,"cost":0,"bench":11,"or":1038746},{"gw":11,"pts":29,"cost":4,"bench":21,"or":1430605},{"gw":12,"pts":49,"cost":0,"bench":13,"or":1481018},{"gw":13,"pts":45,"cost":4,"bench":11,"or":1739910},{"gw":14,"pts":46,"cost":0,"bench":23,"or":1809070},{"gw":15,"pts":51,"cost":0,"bench":15,"or":2231652},{"gw":16,"pts":47,"cost":0,"bench":3,"or":2221282}],"chips":[{"gw":7,"name":"wildcard"}]},"7519057":{"gws":[{"gw":1,"pts":58,"cost":0,"bench":23,"or":2201654},{"gw":2,"pts":104,"cost":0,"bench":20,"or":912695},{"gw":3,"pts":61,"cost":0,"bench":12,"or":502527},{"gw":4,"pts":98,"cost":0,"bench":12,"or":153698},{"gw":5,"pts":54,"cost":0,"bench":2,"or":124040},{"gw":6,"pts":73,"cost":0,"bench":17,"or":114773},{"gw":7,"pts":77,"cost":0,"bench":8,"or":83165},{"gw":8,"pts":64,"cost":0,"bench":11,"or":23967},{"gw":9,"pts":54,"cost":0,"bench":10,"or":50423},{"gw":10,"pts":65,"cost":0,"bench":3,"or":58027},{"gw":11,"pts":44,"cost":0,"bench":10,"or":37878},{"gw":12,"pts":57,"cost":0,"bench":9,"or":34073},{"gw":13,"pts":65,"cost":0,"bench":17,"or":13298},{"gw":14,"pts":44,"cost":0,"bench":9,"or":29158},{"gw":15,"pts":61,"cost":0,"bench":9,"or":42872},{"gw":16,"pts":83,"cost":0,"bench":0,"or":9506}],"chips":[{"gw":7,"name":"3xc"},{"gw":16,"name":"bboost"}]},"780167":{"gws":[{"gw":1,"pts":51,"cost":0,"bench":11,"or":4087187},{"gw":2,"pts":113,"cost":0,"bench":17,"or":783760},{"gw":3,"pts":60,"cost":0,"bench":20,"or":463077},{"gw":4,"pts":110,"cost":0,"bench":0,"or":43039},{"gw":5,"pts":44,"cost":0,"bench":10,"or":94288},{"gw":6,"pts":73,"cost":0,"bench":7,"or":89981},{"gw":7,"pts":69,"cost":0,"bench":0,"or":114728},{"gw":8,"pts":39,"cost":0,"bench":4,"or":213407},{"gw":9,"pts":69,"cost":0,"bench":8,"or":130809},{"gw":10,"pts":64,"cost":0,"bench":3,"or":147450},{"gw":11,"pts":35,"cost":0,"bench":6,"or":167524},{"gw":12,"pts":50,"cost":0,"bench":3,"or":206415},{"gw":13,"pts":51,"cost":0,"bench":11,"or":197813},{"gw":14,"pts":45,"cost":0,"bench":6,"or":264567},{"gw":15,"pts":76,"cost":0,"bench":3,"or":178253},{"gw":16,"pts":54,"cost":0,"bench":9,"or":188194}],"chips":[{"gw":3,"name":"3xc"},{"gw":4,"name":"bboost"},{"gw":6,"name":"wildcard"}]},"7689777":{"gws":[{"gw":1,"pts":77,"cost":0,"bench":9,"or":170961},{"gw":2,"pts":100,"cost":0,"bench":26,"or":255722},{"gw":3,"pts":44,"cost":0,"bench":20,"or":590270},{"gw":4,"pts":97,"cost":0,"bench":9,"or":201684},{"gw":5,"pts":60,"cost":0,"bench":2,"or":92417},{"gw":6,"pts":61,"cost":0,"bench":6,"or":220241},{"gw":7,"pts":57,"cost":0,"bench":2,"or":488025},{"gw":8,"pts":55,"cost":0,"bench":9,"or":337752},{"gw":9,"pts":55,"cost":0,"bench":20,"or":417094},{"gw":10,"pts":45,"cost":0,"bench":18,"or":846278},{"gw":11,"pts":32,"cost":0,"bench":11,"or":974067},{"gw":12,"pts":52,"cost":0,"bench":8,"or":951907},{"gw":13,"pts":40,"cost":0,"bench":3,"or":1193500},{"gw":14,"pts":41,"cost":0,"bench":14,"or":1417616},{"gw":15,"pts":47,"cost":0,"bench":10,"or":1974395},{"gw":16,"pts":61,"cost":0,"bench":13,"or":1555847}],"chips":[]},"1439546":{"gws":[{"gw":1,"pts":67,"cost":0,"bench":8,"or":787025},{"gw":2,"pts":61,"cost":0,"bench":4,"or":4961780},{"gw":3,"pts":37,"cost":0,"bench":7,"or":6624071},{"gw":4,"pts":81,"cost":0,"bench":2,"or":5068392},{"gw":5,"pts":49,"cost":0,"bench":13,"or":4925389},{"gw":6,"pts":67,"cost":12,"bench":2,"or":5194807},{"gw":7,"pts":58,"cost":0,"bench":2,"or":5238765},{"gw":8,"pts":35,"cost":8,"bench":5,"or":6377247},{"gw":9,"pts":55,"cost":0,"bench":4,"or":5812490},{"gw":10,"pts":54,"cost":0,"bench":8,"or":5786739},{"gw":11,"pts":36,"cost":0,"bench":5,"or":5747329},{"gw":12,"pts":62,"cost":0,"bench":0,"or":4961628},{"gw":13,"pts":38,"cost":0,"bench":0,"or":5262251},{"gw":14,"pts":56,"cost":0,"bench":4,"or":4872764},{"gw":15,"pts":69,"cost":0,"bench":6,"or":4380741},{"gw":16,"pts":36,"cost":0,"bench":16,"or":4596404}],"chips":[{"gw":3,"name":"wildcard"}]},"2963978":{"gws":[{"gw":1,"pts":64,"cost":0,"bench":4,"or":1142767},{"gw":2,"pts":96,"cost":0,"bench":9,"or":1107832},{"gw":3,"pts":68,"cost":0,"bench":7,"or":343858},{"gw":4,"pts":55,"cost":0,"bench":12,"or":1733423},{"gw":5,"pts":42,"cost":0,"bench":5,"or":2274730},{"gw":6,"pts":54,"cost":0,"bench":8,"or":2958093},{"gw":7,"pts":44,"cost":0,"bench":4,"or":4226564},{"gw":8,"pts":44,"cost":0,"bench":8,"or":4352431},{"gw":9,"pts":55,"cost":0,"bench":10,"or":3924391},{"gw":10,"pts":43,"cost":0,"bench":13,"or":4656739},{"gw":11,"pts":65,"cost":0,"bench":0,"or":3120987},{"gw":12,"pts":53,"cost":0,"bench":6,"or":2926482},{"gw":13,"pts":23,"cost":0,"bench":4,"or":4028829},{"gw":14,"pts":40,"cost":0,"bench":9,"or":4398820},{"gw":15,"pts":44,"cost":0,"bench":11,"or":5043627},{"gw":16,"pts":46,"cost":0,"bench":9,"or":4800708}],"chips":[{"gw":6,"name":"wildcard"},{"gw":11,"name":"bboost"}]},"4312209":{"gws":[{"gw":1,"pts":65,"cost":0,"bench":0,"or":1011629},{"gw":2,"pts":64,"cost":0,"bench":3,"or":4745016},{"gw":3,"pts":66,"cost":0,"bench":9,"or":2886988},{"gw":4,"pts":76,"cost":0,"bench":13,"or":2665836},{"gw":5,"pts":40,"cost":0,"bench":14,"or":3440315},{"gw":6,"pts":77,"cost":0,"bench":17,"or":2309988},{"gw":7,"pts":81,"cost":4,"bench":11,"or":1673154},{"gw":8,"pts":48,"cost":0,"bench":4,"or":1591721},{"gw":9,"pts":59,"cost":4,"bench":23,"or":1548235},{"gw":10,"pts":58,"cost":0,"bench":9,"or":1664619},{"gw":11,"pts":29,"cost":0,"bench":4,"or":1971561},{"gw":12,"pts":43,"cost":4,"bench":5,"or":2440480},{"gw":13,"pts":44,"cost":0,"bench":10,"or":2572042},{"gw":14,"pts":37,"cost":4,"bench":22,"or":3229551},{"gw":15,"pts":49,"cost":4,"bench":4,"or":3915423},{"gw":16,"pts":37,"cost":0,"bench":22,"or":4140938}],"chips":[{"gw":1,"name":"bboost"},{"gw":2,"name":"wildcard"},{"gw":3,"name":"freehit"},{"gw":7,"name":"3xc"}]},"4291449":{"gws":[{"gw":1,"pts":56,"cost":0,"bench":11,"or":2677591},{"gw":2,"pts":80,"cost":0,"bench":6,"or":3757988},{"gw":3,"pts":70,"cost":0,"bench":5,"or":1706389},{"gw":4,"pts":63,"cost":0,"bench":10,"or":2893386},{"gw":5,"pts":52,"cost":0,"bench":14,"or":2598730},{"gw":6,"pts":62,"cost":0,"bench":6,"or":2689559},{"gw":7,"pts":44,"cost":0,"bench":17,"or":3973625},{"gw":8,"pts":48,"cost":0,"bench":0,"or":3842033},{"gw":9,"pts":46,"cost":0,"bench":3,"or":3993318},{"gw":10,"pts":54,"cost":0,"bench":4,"or":4125782},{"gw":11,"pts":27,"cost":0,"bench":12,"or":4593097},{"gw":12,"pts":34,"cost":0,"bench":10,"or":5252210},{"gw":13,"pts":32,"cost":0,"bench":14,"or":5814055},{"gw":14,"pts":37,"cost":0,"bench":11,"or":6289141},{"gw":15,"pts":90,"cost":0,"bench":7,"or":4831165},{"gw":16,"pts":40,"cost":0,"bench":0,"or":4843102}],"chips":[{"gw":3,"name":"3xc"},{"gw":16,"name":"bboost"}]},"1389473":{"gws":[{"gw":1,"pts":63,"cost":0,"bench":8,"or":1282717},{"gw":2,"pts":128,"cost":0,"bench":0,"or":44265},{"gw":3,"pts":50,"cost":0,"bench":19,"or":82781},{"gw":4,"pts":82,"cost":0,"bench":11,"or":131928},{"gw":5,"pts":60,"cost":0,"bench":17,"or":57702},{"gw":6,"pts":66,"cost":0,"bench":17,"or":108129},{"gw":7,"pts":57,"cost":0,"bench":6,"or":291597},{"gw":8,"pts":38,"cost":0,"bench":5,"or":486686},{"gw":9,"pts":48,"cost":0,"bench":17,"or":718654},{"gw":10,"pts":80,"cost":4,"bench":12,"or":457780},{"gw":11,"pts":22,"cost":0,"bench":17,"or":786045},{"gw":12,"pts":50,"cost":0,"bench":26,"or":828954},{"gw":13,"pts":56,"cost":0,"bench":6,"or":672485},{"gw":14,"pts":41,"cost":0,"bench":19,"or":853110},{"gw":15,"pts":52,"cost":0,"bench":21,"or":1159252},{"gw":16,"pts":68,"cost":0,"bench":5,"or":771552}],"chips":[{"gw":2,"name":"bboost"},{"gw":3,"name":"3xc"},{"gw":4,"name":"wildcard"},{"gw":9,"name":"freehit"}]},"2345898":{"gws":[{"gw":1,"pts":53,"cost":0,"bench":0,"or":3482299},{"gw":2,"pts":70,"cost":0,"bench":4,"or":5574442},{"gw":3,"pts":52,"cost":0,"bench":3,"or":5514853},{"gw":4,"pts":62,"cost":4,"bench":9,"or":6293606},{"gw":5,"pts":61,"cost":0,"bench":6,"or":5069586},{"gw":6,"pts":45,"cost":0,"bench":1,"or":5975519},{"gw":7,"pts":58,"cost":0,"bench":3,"or":5919514},{"gw":8,"pts":26,"cost":0,"bench":1,"or":7010944},{"gw":9,"pts":52,"cost":0,"bench":1,"or":6603466},{"gw":10,"pts":48,"cost":0,"bench":1,"or":6787509},{"gw":11,"pts":38,"cost":0,"bench":3,"or":6657888},{"gw":12,"pts":59,"cost":0,"bench":3,"or":6016204},{"gw":13,"pts":56,"cost":0,"bench":4,"or":5447112},{"gw":14,"pts":45,"cost":0,"bench":10,"or":5577387},{"gw":15,"pts":59,"cost":0,"bench":19,"or":5468965},{"gw":16,"pts":72,"cost":0,"bench":0,"or":4169603}],"chips":[{"gw":4,"name":"3xc"},{"gw":7,"name":"wildcard"},{"gw":12,"name":"freehit"},{"gw":16,"name":"bboost"}]},"1189302":{"gws":[{"gw":1,"pts":44,"cost":0,"bench":3,"or":6124832},{"gw":2,"pts":72,"cost":0,"bench":0,"or":6465194},{"gw":3,"pts":61,"cost":0,"bench":1,"or":5267498},{"gw":4,"pts":44,"cost":0,"bench":1,"or":7196297},{"gw":5,"pts":37,"cost":0,"bench":20,"or":7766245},{"gw":6,"pts":41,"cost":0,"bench":7,"or":8246844},{"gw":7,"pts":80,"cost":0,"bench":4,"or":6957391},{"gw":8,"pts":71,"cost":0,"bench":3,"or":5429393},{"gw":9,"pts":63,"cost":0,"bench":5,"or":4438442},{"gw":10,"pts":37,"cost":0,"bench":6,"or":5445099},{"gw":11,"pts":28,"cost":0,"bench":16,"or":5824249},{"gw":12,"pts":38,"cost":0,"bench":18,"or":6185972},{"gw":13,"pts":38,"cost":0,"bench":6,"or":6399158},{"gw":14,"pts":75,"cost":0,"bench":11,"or":5196856},{"gw":15,"pts":78,"cost":0,"bench":19,"or":4287494},{"gw":16,"pts":66,"cost":0,"bench":2,"or":3325024}],"chips":[{"gw":5,"name":"wildcard"},{"gw":7,"name":"3xc"}]}}}</script>
+  <!-- FPL_DATA_END -->
+
+  <script>
+    (() => {
+      const DATA = JSON.parse(document.getElementById('fpl-data').textContent);
+      const HIGHLIGHT_ID = DATA.highlight_manager_id;
+      const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
+
+      const table = document.getElementById('league-table');
+      const tbody = document.getElementById('league-tbody');
+      const sortStatus = document.getElementById('sort-status');
+      const kpiGrid = document.getElementById('kpi-grid');
+      const scatterSvg = document.getElementById('scatter-svg');
+      const whiskerSvg = document.getElementById('whisker-svg');
+      const liveToggle = document.getElementById('live-toggle');
+      const windowButtons = [...document.querySelectorAll('.segmented button[data-window]')];
+      const stabModeBtns = [...document.querySelectorAll('button[data-stab-mode]')];
+      const stabSortBtns = [...document.querySelectorAll('button[data-stab-sort]')];
+
+      const SORT_SVG = '<svg class="sort-icon" viewBox="0 0 12 12" fill="none" aria-hidden="true">' +
+        '<path class="arrow-up" d="M6 2L9 5H3L6 2Z" fill="currentColor"/>' +
+        '<path class="arrow-down" d="M6 10L3 7H9L6 10Z" fill="currentColor"/>' +
+        '</svg>';
+      for (const btn of table.tHead.querySelectorAll('button[command="--sort"]')) {
+        btn.insertAdjacentHTML('beforeend', SORT_SVG);
+      }
+
+      const finishedGWs = DATA.events.filter(e => e.finished).map(e => e.id).sort((a, b) => a - b);
+      const liveEvent = DATA.events.find(e => e.is_current && !e.finished);
+
+      if (!liveEvent) {
+        liveToggle.hidden = true;
+      } else {
+        document.getElementById('live-toggle-label').textContent = `+ Live GW${liveEvent.id}`;
+      }
+
+      document.getElementById('league-title').textContent = DATA.league_name;
+      document.getElementById('teams-chip').textContent = `${DATA.standings.length} Teams`;
+
+      const teamMeta = new Map(DATA.standings.map(s => [s.entry, s]));
+      const rowByEntry = new Map();
+
+      let activeWindow = 'all';
+      let includeLive = false;
+      let stabMode = 'for';
+      let stabSort = 'steady';
+      let selectedEntry = HIGHLIGHT_ID;
+      let latestMetrics = new Map();
+      let latestRanked = [];
+      let latestLeagueAvg = 0;
+
+      // Build stable <tr> nodes once so sorting/filtering moves existing DOM rows
+      for (const s of DATA.standings) {
+        const tr = document.createElement('tr');
+        tr.dataset.entry = String(s.entry);
+        if (s.entry === HIGHLIGHT_ID) tr.classList.add('is-you');
+        tr.innerHTML =
+          '<td></td>' +
+          '<th scope="row"><div class="team-cell">' +
+            '<span class="team-name-row"><span class="team-name"></span>' +
+            (s.entry === HIGHLIGHT_ID ? '<span class="you-tag">YOU</span>' : '') +
+            '</span><span class="mgr-name"></span></div></th>' +
+          '<td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td>';
+        tr.querySelector('.team-name').textContent = s.team;
+        tr.querySelector('.mgr-name').textContent = s.manager;
+        tr.cells[1].dataset.value = s.team;
+        tr.addEventListener('click', () => selectTeam(s.entry));
+        tbody.appendChild(tr);
+        rowByEntry.set(s.entry, tr);
+      }
+
+      function sampleSD(vals) {
+        if (vals.length < 2) return 0;
+        const m = vals.reduce((a, b) => a + b, 0) / vals.length;
+        const v = vals.reduce((acc, x) => acc + (x - m) ** 2, 0) / (vals.length - 1);
+        return Math.sqrt(v);
+      }
+
+      function activeGWs() {
+        const base = [...finishedGWs];
+        if (includeLive && liveEvent) base.push(liveEvent.id);
+        if (activeWindow === '5') return base.slice(-5);
+        if (activeWindow === '10') return base.slice(-10);
+        return base;
+      }
+
+      function computeMetrics() {
+        const gws = activeGWs();
+        const gwSet = new Set(gws);
+        const matches = DATA.matches.filter(m => gwSet.has(m.gw));
+
+        const stats = new Map();
+        for (const s of DATA.standings) {
+          stats.set(s.entry, {
+            entry: s.entry, team: s.team, manager: s.manager, officialRank: s.rank,
+            pts: 0, w: 0, d: 0, l: 0, pf: 0, pa: 0, xpts: 0,
+            hits: 0, benchTotal: 0, benchCount: 0,
+            scoresFor: [], scoresAgst: [], games: [],
+          });
+        }
+
+        const gwScores = new Map();
+        for (const m of matches) {
+          const isLiveRow = liveEvent && m.gw === liveEvent.id && !m.w1 && !m.d1 && !m.l1;
+          const w1 = isLiveRow ? (m.p1 > m.p2 ? 1 : 0) : m.w1;
+          const d1 = isLiveRow ? (m.p1 === m.p2 ? 1 : 0) : m.d1;
+          const l1 = isLiveRow ? (m.p1 < m.p2 ? 1 : 0) : m.l1;
+          const w2 = isLiveRow ? (m.p2 > m.p1 ? 1 : 0) : m.w2;
+          const d2 = isLiveRow ? (m.p2 === m.p1 ? 1 : 0) : m.d2;
+          const l2 = isLiveRow ? (m.p2 < m.p1 ? 1 : 0) : m.l2;
+
+          if (!gwScores.has(m.gw)) gwScores.set(m.gw, new Map());
+          gwScores.get(m.gw).set(m.e1, m.p1);
+          gwScores.get(m.gw).set(m.e2, m.p2);
+
+          for (const [me, opp, pf, pa, w, d, l] of [
+            [m.e1, m.e2, m.p1, m.p2, w1, d1, l1],
+            [m.e2, m.e1, m.p2, m.p1, w2, d2, l2],
+          ]) {
+            const st = stats.get(me);
+            if (!st) continue;
+            st.w += w; st.d += d; st.l += l;
+            st.pts += w * 3 + d;
+            st.pf += pf; st.pa += pa;
+            st.scoresFor.push(pf);
+            st.scoresAgst.push(pa);
+            st.games.push({ gw: m.gw, opp, pf, pa, diff: pf - pa, res: w ? 'W' : (d ? 'D' : 'L'), live: isLiveRow });
+          }
+        }
+
+        for (const [entry, st] of stats.entries()) {
+          st.games.sort((a, b) => a.gw - b.gw);
+          const n = st.games.length || 1;
+          st.avgFor = st.pf / n;
+          st.avgAgst = st.pa / n;
+          st.avgDiff = st.avgFor - st.avgAgst;
+          st.sdFor = sampleSD(st.scoresFor);
+          st.sdAgst = sampleSD(st.scoresAgst);
+          st.minFor = st.scoresFor.length ? Math.min(...st.scoresFor) : 0;
+          st.maxFor = st.scoresFor.length ? Math.max(...st.scoresFor) : 0;
+          st.minAgst = st.scoresAgst.length ? Math.min(...st.scoresAgst) : 0;
+          st.maxAgst = st.scoresAgst.length ? Math.max(...st.scoresAgst) : 0;
+
+          let exp = 0;
+          for (const g of st.games) {
+            const map = gwScores.get(g.gw);
+            if (!map) continue;
+            let beats = 0, ties = 0;
+            for (const [o, score] of map.entries()) {
+              if (o === entry) continue;
+              if (g.pf > score) beats++;
+              else if (g.pf === score) ties++;
+            }
+            exp += (3 * beats + ties) / Math.max(1, map.size - 1);
+          }
+          st.xpts = exp;
+          st.luck = st.pts - exp;
+
+          const hist = DATA.histories[String(entry)];
+          const gwHist = new Map((hist?.gws || []).map(x => [x.gw, x]));
+          const chipMap = new Map((hist?.chips || []).map(x => [x.gw, x.name]));
+          for (const g of st.games) {
+            const h = gwHist.get(g.gw);
+            g.bench = h ? h.bench : 0;
+            g.cost = h ? h.cost : 0;
+            g.chip = chipMap.get(g.gw) || '';
+            st.hits += g.cost;
+            st.benchTotal += g.bench;
+            st.benchCount += 1;
+          }
+          st.avgBench = st.benchCount ? st.benchTotal / st.benchCount : 0;
+        }
+
+        const ranked = [...stats.values()].sort((a, b) => (b.pts - a.pts) || (b.pf - a.pf) || (a.officialRank - b.officialRank));
+        ranked.forEach((st, i) => { st.rank = i + 1; });
+        const leagueAvg = ranked.reduce((a, b) => a + b.avgFor, 0) / Math.max(1, ranked.length);
+        return { stats, ranked, gws, leagueAvg };
+      }
+
+      const fmtSigned = (v, dec = 1) => (v > 0 ? `+${v.toFixed(dec)}` : v.toFixed(dec));
+      const escapeHtml = str => String(str).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+      function miniWhiskerHtml(avg, sd, lo, hi, scaleMin, scaleMax, cls) {
+        const span = Math.max(1, scaleMax - scaleMin);
+        const p = v => Math.max(0, Math.min(100, ((v - scaleMin) / span) * 100));
+        const rL = p(lo), rR = p(hi);
+        const bL = p(avg - sd), bR = p(avg + sd);
+        const mP = p(avg);
+        return `<div class="sd-cell" title="Avg ${avg.toFixed(1)} ±${sd.toFixed(1)} · Range ${lo}–${hi}">` +
+          `<span class="sd-val">±${sd.toFixed(1)}</span>` +
+          `<div class="mini-whisker">` +
+            `<div class="mw-rail"></div>` +
+            `<div class="mw-range" style="left:${rL.toFixed(1)}%;width:${Math.max(2, rR - rL).toFixed(1)}%"></div>` +
+            `<div class="mw-band ${cls}" style="left:${bL.toFixed(1)}%;width:${Math.max(3, bR - bL).toFixed(1)}%"></div>` +
+            `<div class="mw-dot" style="left:${mP.toFixed(1)}%"></div>` +
+          `</div></div>`;
+      }
+
+      function renderAll() {
+        const { stats, ranked, gws, leagueAvg } = computeMetrics();
+        latestMetrics = stats;
+        latestRanked = ranked;
+        latestLeagueAvg = leagueAvg;
+
+        const minGW = gws[0], maxGW = gws[gws.length - 1];
+        document.getElementById('gw-chip').textContent =
+          `GW ${minGW}–${maxGW}` + (includeLive && liveEvent ? ' (incl. Live)' : '');
+        document.getElementById('avg-chip').textContent = `League Avg ${leagueAvg.toFixed(1)}`;
+
+        const globalMin = Math.min(...ranked.map(r => Math.min(r.minFor, r.minAgst)));
+        const globalMax = Math.max(...ranked.map(r => Math.max(r.maxFor, r.maxAgst)));
+
+        for (const st of ranked) {
+          const tr = rowByEntry.get(st.entry);
+          const c = tr.cells;
+
+          c[0].dataset.value = String(st.rank);
+          c[0].textContent = String(st.rank);
+
+          c[2].dataset.value = String(st.pts);
+          c[2].innerHTML = `<strong>${st.pts}</strong>`;
+
+          c[3].dataset.value = String(st.w * 100 + st.d);
+          c[3].textContent = `${st.w}-${st.d}-${st.l}`;
+
+          c[4].dataset.value = st.avgFor.toFixed(4);
+          c[4].innerHTML = `<strong>${st.avgFor.toFixed(1)}</strong>`;
+
+          c[5].dataset.value = st.sdFor.toFixed(4);
+          c[5].innerHTML = miniWhiskerHtml(st.avgFor, st.sdFor, st.minFor, st.maxFor, globalMin, globalMax, 'for');
+
+          c[6].dataset.value = st.avgAgst.toFixed(4);
+          c[6].textContent = st.avgAgst.toFixed(1);
+
+          c[7].dataset.value = st.sdAgst.toFixed(4);
+          c[7].innerHTML = miniWhiskerHtml(st.avgAgst, st.sdAgst, st.minAgst, st.maxAgst, globalMin, globalMax, 'agst');
+
+          c[8].dataset.value = st.avgDiff.toFixed(4);
+          c[8].innerHTML = `<span class="${st.avgDiff >= 0 ? 'pos' : 'neg'}">${fmtSigned(st.avgDiff)}</span>`;
+
+          c[9].dataset.value = st.xpts.toFixed(4);
+          c[9].textContent = st.xpts.toFixed(1);
+
+          c[10].dataset.value = st.luck.toFixed(4);
+          const luckCls = st.luck >= 1.5 ? 'good' : (st.luck <= -1.5 ? 'bad' : 'neutral');
+          c[10].innerHTML = `<span class="pill ${luckCls}">${fmtSigned(st.luck)}</span>`;
+
+          c[11].dataset.value = String(st.hits);
+          c[11].innerHTML = st.hits ? `<span class="neg">-${st.hits}</span>` : '<span class="muted">0</span>';
+
+          c[12].dataset.value = st.avgBench.toFixed(4);
+          c[12].textContent = st.avgBench.toFixed(1);
+
+          const last5 = st.games.slice(-5);
+          c[13].innerHTML = '<div class="form-dots">' +
+            last5.map(g => `<span class="dot ${g.res}" title="GW${g.gw}: ${g.pf}-${g.pa}">${g.res}</span>`).join('') +
+            '</div>';
+        }
+
+        const activeTh = table.tHead.querySelector('th[aria-sort]');
+        if (activeTh) {
+          const ordered = sortRows([...tbody.rows], activeTh.cellIndex, activeTh.dataset.type, activeTh.getAttribute('aria-sort'));
+          reorder(tbody, ordered);
+        }
+
+        renderKPIs(ranked);
+        renderWhiskerChart(ranked, leagueAvg);
+        renderScatter(ranked, leagueAvg);
+        renderInspector(selectedEntry);
+      }
+
+      function renderKPIs(ranked) {
+        const bestFor = [...ranked].sort((a, b) => b.avgFor - a.avgFor)[0];
+        const toughest = [...ranked].sort((a, b) => b.avgAgst - a.avgAgst)[0];
+        const steadiest = [...ranked].sort((a, b) => a.sdFor - b.sdFor)[0];
+        const wildest = [...ranked].sort((a, b) => b.sdFor - a.sdFor)[0];
+        const luckiest = [...ranked].sort((a, b) => b.luck - a.luck)[0];
+        const unluckiest = [...ranked].sort((a, b) => a.luck - b.luck)[0];
+
+        const cards = [
+          { label: 'Best Scorer', st: bestFor, pill: `${bestFor.avgFor.toFixed(1)} avg`, cls: 'accent', sub: `Rank #${bestFor.rank} · ±${bestFor.sdFor.toFixed(1)}` },
+          { label: 'Toughest Schedule', st: toughest, pill: `${toughest.avgAgst.toFixed(1)} agst`, cls: 'bad', sub: `Rank #${toughest.rank} · ±${toughest.sdAgst.toFixed(1)}` },
+          { label: 'Most Stable', st: steadiest, pill: `±${steadiest.sdFor.toFixed(1)} SD`, cls: 'good', sub: `Avg ${steadiest.avgFor.toFixed(1)} (${steadiest.minFor}–${steadiest.maxFor})` },
+          { label: 'Wildest Swing', st: wildest, pill: `±${wildest.sdFor.toFixed(1)} SD`, cls: 'warn', sub: `Avg ${wildest.avgFor.toFixed(1)} (${wildest.minFor}–${wildest.maxFor})` },
+          { label: 'Luckiest', st: luckiest, pill: `${fmtSigned(luckiest.luck)} luck`, cls: 'good', sub: `${luckiest.pts} vs ${luckiest.xpts.toFixed(1)} xPts` },
+          { label: 'Most Mugged', st: unluckiest, pill: `${fmtSigned(unluckiest.luck)} luck`, cls: 'bad', sub: `${unluckiest.pts} vs ${unluckiest.xpts.toFixed(1)} xPts` },
+        ];
+
+        kpiGrid.innerHTML = cards.map(c =>
+          `<button type="button" class="kpi-card" data-entry="${c.st.entry}">` +
+            `<div class="kpi-label"><span>${c.label}</span><span class="pill ${c.cls}">${c.pill}</span></div>` +
+            `<div class="kpi-team">${escapeHtml(c.st.team)}</div>` +
+            `<div class="kpi-sub"><span>${escapeHtml(c.st.manager)}</span><span>${c.sub}</span></div>` +
+          `</button>`
+        ).join('');
+
+        for (const card of kpiGrid.querySelectorAll('.kpi-card')) {
+          card.addEventListener('click', () => selectTeam(Number(card.dataset.entry)));
+        }
+      }
+
+      function renderWhiskerChart(ranked, leagueAvg) {
+        const isFor = stabMode === 'for';
+        const bandColor = isFor ? 'var(--accent)' : 'var(--warn)';
+        document.getElementById('legend-band').style.background = bandColor;
+        document.getElementById('legend-gw').style.background = bandColor;
+
+        const items = ranked.map(st => ({
+          entry: st.entry,
+          team: st.team,
+          manager: st.manager,
+          avg: isFor ? st.avgFor : st.avgAgst,
+          sd: isFor ? st.sdFor : st.sdAgst,
+          lo: isFor ? st.minFor : st.minAgst,
+          hi: isFor ? st.maxFor : st.maxAgst,
+          vals: isFor ? st.scoresFor : st.scoresAgst,
+        }));
+
+        if (stabSort === 'steady') items.sort((a, b) => a.sd - b.sd);
+        else if (stabSort === 'wild') items.sort((a, b) => b.sd - a.sd);
+        else items.sort((a, b) => b.avg - a.avg);
+
+        const W = 920;
+        const rowH = 26;
+        const pad = { l: 176, r: 156, t: 24, b: 22 };
+        const H = pad.t + items.length * rowH + pad.b;
+        whiskerSvg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+
+        const plotW = W - pad.l - pad.r;
+        const allVals = items.flatMap(it => it.vals);
+        const minV = Math.floor(Math.min(...allVals, 20) / 10) * 10;
+        const maxV = Math.ceil(Math.max(...allVals, 120) / 10) * 10;
+        const sx = v => pad.l + ((v - minV) / Math.max(1, maxV - minV)) * plotW;
+
+        let svg = '';
+        // Vertical gridlines every 20 pts
+        for (let v = minV; v <= maxV; v += 20) {
+          const x = sx(v);
+          svg += `<line x1="${x}" y1="${pad.t - 6}" x2="${x}" y2="${H - pad.b}" stroke="var(--border)" stroke-width="1"/>`;
+          svg += `<text x="${x}" y="${pad.t - 10}" text-anchor="middle" font-size="11" fill="var(--muted)">${v}</text>`;
+        }
+
+        // League average dashed line
+        const avgX = sx(leagueAvg);
+        svg += `<line x1="${avgX}" y1="${pad.t - 6}" x2="${avgX}" y2="${H - pad.b}" stroke="var(--muted)" stroke-dasharray="4 4" opacity="0.75"/>`;
+        svg += `<text x="${avgX}" y="${H - 6}" text-anchor="middle" font-size="11" font-weight="600" fill="var(--muted)">League Avg ${leagueAvg.toFixed(1)}</text>`;
+
+        items.forEach((it, idx) => {
+          const cy = pad.t + idx * rowH + rowH / 2;
+          const isYou = it.entry === HIGHLIGHT_ID;
+          const isSel = it.entry === selectedEntry;
+          const xLo = sx(it.lo), xHi = sx(it.hi);
+          const xBandL = sx(Math.max(minV, it.avg - it.sd));
+          const xBandR = sx(Math.min(maxV, it.avg + it.sd));
+          const xAvg = sx(it.avg);
+
+          const tier = it.sd < 15 ? ['Steady', 'var(--good)'] : (it.sd > 20 ? ['Wild', 'var(--bad)'] : ['Mid', 'var(--muted)']);
+          const label = it.team.length > 18 ? it.team.slice(0, 17) + '…' : it.team;
+
+          svg += `<g class="w-row" data-entry="${it.entry}">`;
+          svg += `<title>${escapeHtml(it.team)} (${escapeHtml(it.manager)}): Avg ${it.avg.toFixed(1)} ±${it.sd.toFixed(1)} · Range ${it.lo}–${it.hi}</title>`;
+          svg += `<rect class="w-bg" x="2" y="${cy - rowH / 2 + 1}" width="${W - 4}" height="${rowH - 2}" rx="6" fill="${isSel ? 'var(--selected-bg)' : (isYou ? 'var(--you-bg)' : 'var(--surface-alt)')}" opacity="${isSel || isYou ? '1' : '0'}"/>`;
+
+          // Left team name
+          svg += `<text x="${pad.l - 10}" y="${cy + 4}" text-anchor="end" font-size="12" font-weight="${isYou || isSel ? '700' : '500'}" fill="${isYou || isSel ? 'var(--text)' : 'var(--muted)'}">${escapeHtml(label)}${isYou ? ' ★' : ''}</text>`;
+
+          // Min-Max whisker line + end caps
+          svg += `<line x1="${xLo}" y1="${cy}" x2="${xHi}" y2="${cy}" stroke="var(--muted)" stroke-width="1.5" opacity="0.5"/>`;
+          svg += `<line x1="${xLo}" y1="${cy - 4}" x2="${xLo}" y2="${cy + 4}" stroke="var(--muted)" stroke-width="1.5" opacity="0.6"/>`;
+          svg += `<line x1="${xHi}" y1="${cy - 4}" x2="${xHi}" y2="${cy + 4}" stroke="var(--muted)" stroke-width="1.5" opacity="0.6"/>`;
+
+          // ±1 SD band
+          svg += `<rect x="${xBandL}" y="${cy - 5.5}" width="${Math.max(4, xBandR - xBandL)}" height="11" rx="5.5" fill="${bandColor}" opacity="0.32"/>`;
+
+          // Individual GW dots (subtle jitter vertically when duplicate values exist)
+          const seen = new Map();
+          for (const v of it.vals) {
+            const count = seen.get(v) || 0;
+            seen.set(v, count + 1);
+            const dy = count === 0 ? 0 : (count % 2 === 1 ? -3.2 : 3.2);
+            svg += `<circle cx="${sx(v).toFixed(1)}" cy="${(cy + dy).toFixed(1)}" r="2.3" fill="${bandColor}" opacity="0.72"/>`;
+          }
+
+          // Mean center dot
+          svg += `<circle cx="${xAvg.toFixed(1)}" cy="${cy}" r="4.5" fill="var(--text)" stroke="var(--surface)" stroke-width="1.5"/>`;
+
+          // Right-aligned numeric readout + stability tag
+          svg += `<text x="${W - pad.r + 12}" y="${cy + 4}" font-size="12" font-weight="700" fill="var(--text)" style="font-variant-numeric:tabular-nums">${it.avg.toFixed(1)} <tspan fill="${tier[1]}">±${it.sd.toFixed(1)}</tspan></text>`;
+          svg += `<text x="${W - 8}" y="${cy + 4}" text-anchor="end" font-size="11" fill="var(--muted)" style="font-variant-numeric:tabular-nums">${it.lo}–${it.hi}</text>`;
+          svg += `</g>`;
+        });
+
+        whiskerSvg.innerHTML = svg;
+        for (const row of whiskerSvg.querySelectorAll('.w-row')) {
+          row.addEventListener('click', () => selectTeam(Number(row.dataset.entry)));
+        }
+      }
+
+      function renderScatter(ranked, leagueAvg) {
+        const W = 520, H = 350;
+        const pad = { l: 46, r: 22, t: 24, b: 38 };
+        const plotW = W - pad.l - pad.r;
+        const plotH = H - pad.t - pad.b;
+
+        const minX = Math.floor(Math.min(...ranked.map(r => r.avgFor)) - 1.5);
+        const maxX = Math.ceil(Math.max(...ranked.map(r => r.avgFor)) + 1.5);
+        const minY = Math.floor(Math.min(...ranked.map(r => r.avgAgst)) - 1.5);
+        const maxY = Math.ceil(Math.max(...ranked.map(r => r.avgAgst)) + 1.5);
+
+        const sx = x => pad.l + ((x - minX) / Math.max(1, maxX - minX)) * plotW;
+        const sy = y => pad.t + plotH - ((y - minY) / Math.max(1, maxY - minY)) * plotH;
+        const avgX = sx(leagueAvg), avgY = sy(leagueAvg);
+
+        let svg = `<rect x="${pad.l}" y="${pad.t}" width="${plotW}" height="${plotH}" rx="6" fill="var(--surface-alt)" opacity="0.55" />`;
+        svg += `<line x1="${avgX}" y1="${pad.t}" x2="${avgX}" y2="${pad.t + plotH}" stroke="var(--muted)" stroke-dasharray="4 4" opacity="0.55" />`;
+        svg += `<line x1="${pad.l}" y1="${avgY}" x2="${pad.l + plotW}" y2="${avgY}" stroke="var(--muted)" stroke-dasharray="4 4" opacity="0.55" />`;
+
+        svg += `<text x="${pad.l + 8}" y="${pad.t + 16}" font-size="11" font-weight="600" fill="var(--bad)" opacity="0.85">Cold + Tough</text>`;
+        svg += `<text x="${pad.l + plotW - 8}" y="${pad.t + 16}" text-anchor="end" font-size="11" font-weight="600" fill="var(--warn)" opacity="0.9">Hot + Tough</text>`;
+        svg += `<text x="${pad.l + 8}" y="${pad.t + plotH - 8}" font-size="11" font-weight="600" fill="var(--muted)" opacity="0.9">Cold + Easy</text>`;
+        svg += `<text x="${pad.l + plotW - 8}" y="${pad.t + plotH - 8}" text-anchor="end" font-size="11" font-weight="600" fill="var(--good)" opacity="0.9">Hot + Easy</text>`;
+
+        for (const xVal of [minX, Math.round((minX + maxX) / 2), maxX]) {
+          svg += `<text x="${sx(xVal)}" y="${pad.t + plotH + 16}" text-anchor="middle" font-size="11" fill="var(--muted)">${xVal}</text>`;
+        }
+        for (const yVal of [minY, Math.round((minY + maxY) / 2), maxY]) {
+          svg += `<text x="${pad.l - 8}" y="${sy(yVal) + 4}" text-anchor="end" font-size="11" fill="var(--muted)">${yVal}</text>`;
+        }
+
+        svg += `<text x="${pad.l + plotW / 2}" y="${H - 4}" text-anchor="middle" font-size="12" font-weight="600" fill="var(--muted)">Avg Score For →</text>`;
+        svg += `<text x="14" y="${pad.t + plotH / 2}" text-anchor="middle" font-size="12" font-weight="600" fill="var(--muted)" transform="rotate(-90 14 ${pad.t + plotH / 2})">Avg Score Against →</text>`;
+
+        for (const st of ranked) {
+          const cx = sx(st.avgFor), cy = sy(st.avgAgst);
+          const isYou = st.entry === HIGHLIGHT_ID, isSel = st.entry === selectedEntry;
+          const fill = isYou ? 'var(--accent)' : (st.avgDiff >= 0 ? 'var(--good)' : 'var(--bad)');
+          const r = isSel ? 7.5 : (isYou ? 6.5 : 5.5);
+          const stroke = isSel ? 'var(--text)' : 'var(--surface)';
+          const flip = cx > pad.l + plotW - 95;
+          const labelX = flip ? cx - 9 : cx + 9;
+          const shortName = st.team.length > 14 ? st.team.slice(0, 13) + '…' : st.team;
+
+          svg += `<g class="scatter-node" data-entry="${st.entry}">` +
+            `<title>${escapeHtml(st.team)} (${escapeHtml(st.manager)}): ${st.avgFor.toFixed(1)} ±${st.sdFor.toFixed(1)} For / ${st.avgAgst.toFixed(1)} ±${st.sdAgst.toFixed(1)} Agst</title>` +
+            `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${isSel ? 2.5 : 1.5}" />` +
+            `<text x="${labelX.toFixed(1)}" y="${(cy + 4).toFixed(1)}" text-anchor="${flip ? 'end' : 'start'}" font-size="11" font-weight="${isYou || isSel ? '700' : '500'}" fill="${isYou || isSel ? 'var(--text)' : 'var(--muted)'}">${escapeHtml(shortName)}</text>` +
+          `</g>`;
+        }
+
+        scatterSvg.innerHTML = svg;
+        for (const node of scatterSvg.querySelectorAll('.scatter-node')) {
+          node.addEventListener('click', () => selectTeam(Number(node.dataset.entry)));
+        }
+      }
+
+      function renderInspector(entryId) {
+        const st = latestMetrics.get(entryId);
+        if (!st) return;
+
+        for (const [id, tr] of rowByEntry.entries()) {
+          tr.classList.toggle('is-selected', id === entryId);
+        }
+
+        document.getElementById('inspector-title').textContent = st.team;
+        document.getElementById('inspector-manager').textContent = st.manager;
+
+        document.getElementById('inspector-chips').innerHTML = [
+          `<span class="chip accent">Rank #${st.rank}</span>`,
+          `<span class="chip">${st.w}-${st.d}-${st.l} (${st.pts} pts)</span>`,
+          `<span class="chip">For ${st.avgFor.toFixed(1)} ±${st.sdFor.toFixed(1)} (${st.minFor}–${st.maxFor})</span>`,
+          `<span class="chip">Agst ${st.avgAgst.toFixed(1)} ±${st.sdAgst.toFixed(1)} (${st.minAgst}–${st.maxAgst})</span>`,
+          `<span class="pill ${st.luck >= 0 ? 'good' : 'bad'}">Luck ${fmtSigned(st.luck)}</span>`,
+        ].join('');
+
+        const maxScore = Math.max(85, ...st.games.map(g => g.pf));
+        const plotBottom = 18;
+        const plotTop = 8;
+        const plotHeight = 92 - plotBottom - plotTop;
+        const yFromVal = v => plotBottom + Math.max(0, Math.min(1, v / maxScore)) * plotHeight;
+
+        const bandBot = yFromVal(Math.max(0, st.avgFor - st.sdFor));
+        const bandTop = yFromVal(Math.min(maxScore, st.avgFor + st.sdFor));
+        const avgBot = yFromVal(st.avgFor);
+
+        const sdBandEl = document.getElementById('gw-sd-band');
+        sdBandEl.style.bottom = `${bandBot.toFixed(1)}px`;
+        sdBandEl.style.height = `${Math.max(2, bandTop - bandBot).toFixed(1)}px`;
+
+        const avgLineEl = document.getElementById('gw-avg-line');
+        avgLineEl.style.bottom = `${avgBot.toFixed(1)}px`;
+
+        const avgTagEl = document.getElementById('gw-avg-tag');
+        avgTagEl.style.bottom = `${avgBot.toFixed(1)}px`;
+        avgTagEl.textContent = `Avg ${st.avgFor.toFixed(1)} ±${st.sdFor.toFixed(1)}`;
+
+        const strip = document.getElementById('gw-strip');
+        strip.style.gridTemplateColumns = `repeat(${Math.max(1, st.games.length)}, minmax(0, 1fr))`;
+        strip.innerHTML = st.games.map(g => {
+          const hPct = Math.max(6, Math.round((g.pf / maxScore) * 100));
+          const opp = teamMeta.get(g.opp)?.team || 'Opp';
+          return `<div class="gw-col" title="GW${g.gw} vs ${escapeHtml(opp)}: ${g.pf}-${g.pa} (${g.res})">` +
+            `<div class="gw-bar ${g.res}" style="height:${hPct}%"></div>` +
+            `<span class="gw-lbl">${g.gw}</span></div>`;
+        }).join('');
+
+        const chipLabels = { wildcard: 'WC', bboost: 'BB', '3xc': 'TC', freehit: 'FH' };
+        document.getElementById('log-tbody').innerHTML = [...st.games].reverse().map(g => {
+          const oppName = teamMeta.get(g.opp)?.team || String(g.opp);
+          const chipTag = g.chip ? ` <span class="pill accent">${chipLabels[g.chip] || g.chip}</span>` : '';
+          const liveTag = g.live ? ' <span class="pill neutral">LIVE</span>' : '';
+          return `<tr>` +
+            `<td>GW${g.gw}${liveTag}</td>` +
+            `<td>${escapeHtml(oppName)}${chipTag}</td>` +
+            `<td><strong>${g.pf}</strong></td>` +
+            `<td>${g.pa}</td>` +
+            `<td class="${g.diff >= 0 ? 'pos' : 'neg'}">${fmtSigned(g.diff, 0)}</td>` +
+            `<td><span class="dot ${g.res}">${g.res}</span></td>` +
+            `<td class="muted">${g.bench}</td>` +
+            `<td class="${g.cost ? 'neg' : 'muted'}">${g.cost ? `-${g.cost}` : '0'}</td>` +
+          `</tr>`;
+        }).join('');
+      }
+
+      function selectTeam(entryId) {
+        selectedEntry = entryId;
+        renderInspector(entryId);
+        renderWhiskerChart(latestRanked, latestLeagueAvg);
+        renderScatter(latestRanked, latestLeagueAvg);
+      }
+
+      function sortRows(rows, index, type, direction) {
+        const factor = direction === 'ascending' ? 1 : -1;
+        const val = row => row.cells[index].dataset.value ?? row.cells[index].textContent.trim();
+        return rows.sort((a, b) =>
+          factor * (type === 'number' ? (Number(val(a)) - Number(val(b))) : collator.compare(val(a), val(b)))
+        );
+      }
+
+      function reorder(container, orderedRows) {
+        if (typeof container.moveBefore === 'function') {
+          for (const row of orderedRows) container.moveBefore(row, null);
+        } else {
+          for (const row of orderedRows) container.appendChild(row);
+        }
+      }
+
+      function reorderWithTransition(rows) {
+        if (typeof table.startViewTransition === 'function') {
+          table.startViewTransition(() => reorder(tbody, rows));
+        } else {
+          reorder(tbody, rows);
+        }
+      }
+
+      function sortBy(button) {
+        const th = button.closest('th');
+        const direction = th.getAttribute('aria-sort') === 'ascending' ? 'descending' : 'ascending';
+        for (const header of table.tHead.rows[0].cells) header.removeAttribute('aria-sort');
+        th.setAttribute('aria-sort', direction);
+
+        const rows = sortRows([...tbody.rows], th.cellIndex, th.dataset.type, direction);
+        reorderWithTransition(rows);
+        sortStatus.textContent = `Sorted by ${button.textContent.trim()}, ${direction}, ${rows.length} rows`;
+      }
+
+      table.addEventListener('command', event => {
+        if (event.command === '--sort') sortBy(event.source);
+      });
+
+      if (!('commandForElement' in HTMLButtonElement.prototype)) {
+        for (const button of table.tHead.querySelectorAll('button[command="--sort"]')) {
+          button.addEventListener('click', () => sortBy(button));
+        }
+      }
+
+      for (const btn of windowButtons) {
+        btn.addEventListener('click', () => {
+          activeWindow = btn.dataset.window;
+          for (const b of windowButtons) b.setAttribute('aria-pressed', String(b === btn));
+          renderAll();
+        });
+      }
+
+      liveToggle.addEventListener('click', () => {
+        includeLive = !includeLive;
+        liveToggle.setAttribute('aria-pressed', String(includeLive));
+        renderAll();
+      });
+
+      for (const btn of stabModeBtns) {
+        btn.addEventListener('click', () => {
+          stabMode = btn.dataset.stabMode;
+          for (const b of stabModeBtns) b.setAttribute('aria-pressed', String(b === btn));
+          renderWhiskerChart(latestRanked, latestLeagueAvg);
+        });
+      }
+
+      for (const btn of stabSortBtns) {
+        btn.addEventListener('click', () => {
+          stabSort = btn.dataset.stabSort;
+          for (const b of stabSortBtns) b.setAttribute('aria-pressed', String(b === btn));
+          renderWhiskerChart(latestRanked, latestLeagueAvg);
+        });
+      }
+
+      renderAll();
+    })();
+  </script>
+</body>
+</html>

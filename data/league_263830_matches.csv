@@ -1,0 +1,121 @@
+gw,team_1_id,team_1_name,team_1_manager,team_1_points,team_2_id,team_2_name,team_2_manager,team_2_points,team_1_result
+1,2345898,The Snifferdogs,Riley Gosling,53,2963978,J,Jason Lange,64,L
+1,1439546,Gramazio's Gunners,Alessandro Gramazio,67,7441005,Da Toffees,Sam Ferris,41,W
+1,4341982,Park Jay-Sung,Sean Parker,50,4528474,saka potatoes,Jan Riordan,54,L
+1,531923,Lord of the Ings,Angus Roby,45,1389473,Bowen Arrow,Dan Riordan,63,L
+1,1825897,Vini Maybe?????,Erik Eklof,55,780167,The Will of D. Ligt,Matt Hamdorf,51,W
+1,7519057,Cardiff-ornication,Ben Warrilow-McCarthy,58,4312209,Pique Blinders H2H,Ryan Griffiths,65,L
+1,7689777,Change Name,Trent West,77,1189302,The Swarm United,jurgen joarder,44,W
+1,4291449,jellied eel jack,Darren Riordan,56,1681477,The Bulldog!,Sam Wellman,62,L
+2,2963978,J,Jason Lange,96,4291449,jellied eel jack,Darren Riordan,80,W
+2,1681477,The Bulldog!,Sam Wellman,76,7689777,Change Name,Trent West,100,L
+2,1189302,The Swarm United,jurgen joarder,72,7519057,Cardiff-ornication,Ben Warrilow-McCarthy,104,L
+2,4312209,Pique Blinders H2H,Ryan Griffiths,64,1825897,Vini Maybe?????,Erik Eklof,84,L
+2,780167,The Will of D. Ligt,Matt Hamdorf,113,531923,Lord of the Ings,Angus Roby,113,D
+2,1389473,Bowen Arrow,Dan Riordan,128,4341982,Park Jay-Sung,Sean Parker,104,W
+2,4528474,saka potatoes,Jan Riordan,92,1439546,Gramazio's Gunners,Alessandro Gramazio,61,W
+2,7441005,Da Toffees,Sam Ferris,101,2345898,The Snifferdogs,Riley Gosling,70,W
+3,1439546,Gramazio's Gunners,Alessandro Gramazio,37,2963978,J,Jason Lange,68,L
+3,4341982,Park Jay-Sung,Sean Parker,57,2345898,The Snifferdogs,Riley Gosling,52,W
+3,531923,Lord of the Ings,Angus Roby,51,7441005,Da Toffees,Sam Ferris,42,W
+3,1825897,Vini Maybe?????,Erik Eklof,53,4528474,saka potatoes,Jan Riordan,39,W
+3,7519057,Cardiff-ornication,Ben Warrilow-McCarthy,61,1389473,Bowen Arrow,Dan Riordan,50,W
+3,7689777,Change Name,Trent West,44,780167,The Will of D. Ligt,Matt Hamdorf,60,L
+3,4291449,jellied eel jack,Darren Riordan,70,4312209,Pique Blinders H2H,Ryan Griffiths,66,W
+3,1681477,The Bulldog!,Sam Wellman,51,1189302,The Swarm United,jurgen joarder,61,L
+4,2963978,J,Jason Lange,55,1681477,The Bulldog!,Sam Wellman,68,L
+4,1189302,The Swarm United,jurgen joarder,44,4291449,jellied eel jack,Darren Riordan,63,L
+4,4312209,Pique Blinders H2H,Ryan Griffiths,76,7689777,Change Name,Trent West,97,L
+4,780167,The Will of D. Ligt,Matt Hamdorf,110,7519057,Cardiff-ornication,Ben Warrilow-McCarthy,98,W
+4,1389473,Bowen Arrow,Dan Riordan,82,1825897,Vini Maybe?????,Erik Eklof,93,L
+4,4528474,saka potatoes,Jan Riordan,52,531923,Lord of the Ings,Angus Roby,91,L
+4,7441005,Da Toffees,Sam Ferris,112,4341982,Park Jay-Sung,Sean Parker,85,W
+4,2345898,The Snifferdogs,Riley Gosling,58,1439546,Gramazio's Gunners,Alessandro Gramazio,81,L
+5,4341982,Park Jay-Sung,Sean Parker,45,2963978,J,Jason Lange,42,W
+5,531923,Lord of the Ings,Angus Roby,68,1439546,Gramazio's Gunners,Alessandro Gramazio,49,W
+5,1825897,Vini Maybe?????,Erik Eklof,55,2345898,The Snifferdogs,Riley Gosling,61,L
+5,7519057,Cardiff-ornication,Ben Warrilow-McCarthy,54,7441005,Da Toffees,Sam Ferris,55,L
+5,7689777,Change Name,Trent West,60,4528474,saka potatoes,Jan Riordan,58,W
+5,4291449,jellied eel jack,Darren Riordan,52,1389473,Bowen Arrow,Dan Riordan,60,L
+5,1681477,The Bulldog!,Sam Wellman,32,780167,The Will of D. Ligt,Matt Hamdorf,44,L
+5,1189302,The Swarm United,jurgen joarder,37,4312209,Pique Blinders H2H,Ryan Griffiths,40,L
+6,2963978,J,Jason Lange,54,1189302,The Swarm United,jurgen joarder,41,W
+6,4312209,Pique Blinders H2H,Ryan Griffiths,77,1681477,The Bulldog!,Sam Wellman,71,W
+6,780167,The Will of D. Ligt,Matt Hamdorf,73,4291449,jellied eel jack,Darren Riordan,62,W
+6,1389473,Bowen Arrow,Dan Riordan,66,7689777,Change Name,Trent West,61,W
+6,4528474,saka potatoes,Jan Riordan,82,7519057,Cardiff-ornication,Ben Warrilow-McCarthy,73,W
+6,7441005,Da Toffees,Sam Ferris,37,1825897,Vini Maybe?????,Erik Eklof,50,L
+6,2345898,The Snifferdogs,Riley Gosling,45,531923,Lord of the Ings,Angus Roby,48,L
+6,1439546,Gramazio's Gunners,Alessandro Gramazio,55,4341982,Park Jay-Sung,Sean Parker,67,L
+7,531923,Lord of the Ings,Angus Roby,56,2963978,J,Jason Lange,44,W
+7,1825897,Vini Maybe?????,Erik Eklof,61,4341982,Park Jay-Sung,Sean Parker,63,L
+7,7519057,Cardiff-ornication,Ben Warrilow-McCarthy,77,1439546,Gramazio's Gunners,Alessandro Gramazio,58,W
+7,7689777,Change Name,Trent West,57,2345898,The Snifferdogs,Riley Gosling,58,L
+7,4291449,jellied eel jack,Darren Riordan,44,7441005,Da Toffees,Sam Ferris,61,L
+7,1681477,The Bulldog!,Sam Wellman,64,4528474,saka potatoes,Jan Riordan,53,W
+7,1189302,The Swarm United,jurgen joarder,80,1389473,Bowen Arrow,Dan Riordan,57,W
+7,4312209,Pique Blinders H2H,Ryan Griffiths,77,780167,The Will of D. Ligt,Matt Hamdorf,69,W
+8,2963978,J,Jason Lange,44,4312209,Pique Blinders H2H,Ryan Griffiths,48,L
+8,780167,The Will of D. Ligt,Matt Hamdorf,39,1189302,The Swarm United,jurgen joarder,71,L
+8,1389473,Bowen Arrow,Dan Riordan,38,1681477,The Bulldog!,Sam Wellman,59,L
+8,4528474,saka potatoes,Jan Riordan,31,4291449,jellied eel jack,Darren Riordan,48,L
+8,7441005,Da Toffees,Sam Ferris,34,7689777,Change Name,Trent West,55,L
+8,2345898,The Snifferdogs,Riley Gosling,26,7519057,Cardiff-ornication,Ben Warrilow-McCarthy,64,L
+8,1439546,Gramazio's Gunners,Alessandro Gramazio,27,1825897,Vini Maybe?????,Erik Eklof,58,L
+8,4341982,Park Jay-Sung,Sean Parker,61,531923,Lord of the Ings,Angus Roby,38,W
+9,1825897,Vini Maybe?????,Erik Eklof,54,2963978,J,Jason Lange,55,L
+9,7519057,Cardiff-ornication,Ben Warrilow-McCarthy,54,531923,Lord of the Ings,Angus Roby,68,L
+9,7689777,Change Name,Trent West,55,4341982,Park Jay-Sung,Sean Parker,61,L
+9,4291449,jellied eel jack,Darren Riordan,46,1439546,Gramazio's Gunners,Alessandro Gramazio,55,L
+9,1681477,The Bulldog!,Sam Wellman,55,2345898,The Snifferdogs,Riley Gosling,52,W
+9,1189302,The Swarm United,jurgen joarder,63,7441005,Da Toffees,Sam Ferris,51,W
+9,4312209,Pique Blinders H2H,Ryan Griffiths,55,4528474,saka potatoes,Jan Riordan,59,L
+9,780167,The Will of D. Ligt,Matt Hamdorf,69,1389473,Bowen Arrow,Dan Riordan,48,W
+10,2963978,J,Jason Lange,43,780167,The Will of D. Ligt,Matt Hamdorf,64,L
+10,1389473,Bowen Arrow,Dan Riordan,76,4312209,Pique Blinders H2H,Ryan Griffiths,58,W
+10,4528474,saka potatoes,Jan Riordan,54,1189302,The Swarm United,jurgen joarder,37,W
+10,7441005,Da Toffees,Sam Ferris,66,1681477,The Bulldog!,Sam Wellman,58,W
+10,2345898,The Snifferdogs,Riley Gosling,48,4291449,jellied eel jack,Darren Riordan,54,L
+10,1439546,Gramazio's Gunners,Alessandro Gramazio,54,7689777,Change Name,Trent West,45,W
+10,4341982,Park Jay-Sung,Sean Parker,76,7519057,Cardiff-ornication,Ben Warrilow-McCarthy,65,W
+10,531923,Lord of the Ings,Angus Roby,66,1825897,Vini Maybe?????,Erik Eklof,75,L
+11,7519057,Cardiff-ornication,Ben Warrilow-McCarthy,44,2963978,J,Jason Lange,65,L
+11,7689777,Change Name,Trent West,32,1825897,Vini Maybe?????,Erik Eklof,40,L
+11,4291449,jellied eel jack,Darren Riordan,27,531923,Lord of the Ings,Angus Roby,25,W
+11,1681477,The Bulldog!,Sam Wellman,39,4341982,Park Jay-Sung,Sean Parker,31,W
+11,1189302,The Swarm United,jurgen joarder,28,1439546,Gramazio's Gunners,Alessandro Gramazio,36,L
+11,4312209,Pique Blinders H2H,Ryan Griffiths,29,2345898,The Snifferdogs,Riley Gosling,38,L
+11,780167,The Will of D. Ligt,Matt Hamdorf,35,7441005,Da Toffees,Sam Ferris,37,L
+11,1389473,Bowen Arrow,Dan Riordan,22,4528474,saka potatoes,Jan Riordan,26,L
+12,2963978,J,Jason Lange,53,1389473,Bowen Arrow,Dan Riordan,50,W
+12,4528474,saka potatoes,Jan Riordan,63,780167,The Will of D. Ligt,Matt Hamdorf,50,W
+12,7441005,Da Toffees,Sam Ferris,44,4312209,Pique Blinders H2H,Ryan Griffiths,39,W
+12,2345898,The Snifferdogs,Riley Gosling,59,1189302,The Swarm United,jurgen joarder,38,W
+12,1439546,Gramazio's Gunners,Alessandro Gramazio,62,1681477,The Bulldog!,Sam Wellman,65,L
+12,4341982,Park Jay-Sung,Sean Parker,46,4291449,jellied eel jack,Darren Riordan,34,W
+12,531923,Lord of the Ings,Angus Roby,49,7689777,Change Name,Trent West,52,L
+12,1825897,Vini Maybe?????,Erik Eklof,40,7519057,Cardiff-ornication,Ben Warrilow-McCarthy,57,L
+13,7689777,Change Name,Trent West,40,2963978,J,Jason Lange,23,W
+13,4291449,jellied eel jack,Darren Riordan,32,7519057,Cardiff-ornication,Ben Warrilow-McCarthy,65,L
+13,1681477,The Bulldog!,Sam Wellman,73,1825897,Vini Maybe?????,Erik Eklof,34,W
+13,1189302,The Swarm United,jurgen joarder,38,531923,Lord of the Ings,Angus Roby,41,L
+13,4312209,Pique Blinders H2H,Ryan Griffiths,44,4341982,Park Jay-Sung,Sean Parker,30,W
+13,780167,The Will of D. Ligt,Matt Hamdorf,51,1439546,Gramazio's Gunners,Alessandro Gramazio,38,W
+13,1389473,Bowen Arrow,Dan Riordan,56,2345898,The Snifferdogs,Riley Gosling,56,D
+13,4528474,saka potatoes,Jan Riordan,51,7441005,Da Toffees,Sam Ferris,46,W
+14,2963978,J,Jason Lange,40,4528474,saka potatoes,Jan Riordan,66,L
+14,7441005,Da Toffees,Sam Ferris,63,1389473,Bowen Arrow,Dan Riordan,41,W
+14,2345898,The Snifferdogs,Riley Gosling,45,780167,The Will of D. Ligt,Matt Hamdorf,45,D
+14,1439546,Gramazio's Gunners,Alessandro Gramazio,56,4312209,Pique Blinders H2H,Ryan Griffiths,33,W
+14,4341982,Park Jay-Sung,Sean Parker,79,1189302,The Swarm United,jurgen joarder,75,W
+14,531923,Lord of the Ings,Angus Roby,46,1681477,The Bulldog!,Sam Wellman,65,L
+14,1825897,Vini Maybe?????,Erik Eklof,38,4291449,jellied eel jack,Darren Riordan,37,W
+14,7519057,Cardiff-ornication,Ben Warrilow-McCarthy,44,7689777,Change Name,Trent West,41,W
+15,7441005,Da Toffees,Sam Ferris,54,2963978,J,Jason Lange,44,W
+15,2345898,The Snifferdogs,Riley Gosling,59,4528474,saka potatoes,Jan Riordan,61,L
+15,1439546,Gramazio's Gunners,Alessandro Gramazio,69,1389473,Bowen Arrow,Dan Riordan,52,W
+15,4341982,Park Jay-Sung,Sean Parker,80,780167,The Will of D. Ligt,Matt Hamdorf,76,W
+15,531923,Lord of the Ings,Angus Roby,51,4312209,Pique Blinders H2H,Ryan Griffiths,45,W
+15,1825897,Vini Maybe?????,Erik Eklof,103,1189302,The Swarm United,jurgen joarder,78,W
+15,7519057,Cardiff-ornication,Ben Warrilow-McCarthy,61,1681477,The Bulldog!,Sam Wellman,57,W
+15,7689777,Change Name,Trent West,47,4291449,jellied eel jack,Darren Riordan,90,L
