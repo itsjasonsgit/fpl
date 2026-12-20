@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Pull historic FPL H2H league data into JSON/CSV and embed it into index.html."""
+"""Pull historic FPL H2H league data + player picks into JSON/CSV and embed into index.html."""
 
 import argparse
 import csv
@@ -9,6 +9,7 @@ import re
 import time
 import urllib.request
 from collections import defaultdict
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -42,7 +43,7 @@ def fetch_json(path: str):
 
 
 def pull_from_api():
-    print("Fetching bootstrap-static events...")
+    print("Fetching bootstrap-static events & players...")
     boot = fetch_json("bootstrap-static/")
     events = [
         {
@@ -57,6 +58,16 @@ def pull_from_api():
         }
         for e in boot["events"]
     ]
+    clubs = {t["id"]: t["short_name"] for t in boot["teams"]}
+    pos_map = {1: "GKP", 2: "DEF", 3: "MID", 4: "FWD"}
+    players = {
+        str(el["id"]): {
+            "name": el["web_name"],
+            "team": clubs.get(el["team"], ""),
+            "pos": pos_map.get(el["element_type"], ""),
+        }
+        for el in boot["elements"]
+    }
 
     print(f"Fetching H2H standings for league {LEAGUE_ID}...")
     standings_raw = fetch_json(f"leagues-h2h/{LEAGUE_ID}/standings/")
@@ -96,7 +107,7 @@ def pull_from_api():
             "chips": h.get("chips", []),
         }
 
-    return {
+    payload = {
         "fetched_at": datetime.now(timezone.utc).isoformat(),
         "league_id": LEAGUE_ID,
         "highlight_manager_id": MANAGER_ID,
@@ -107,11 +118,110 @@ def pull_from_api():
         "histories": histories,
     }
 
+    picks_cache = pull_picks(payload, players)
+    return payload, picks_cache
 
-def build_compact(payload: dict) -> dict:
+
+def pull_picks(payload: dict, players: dict):
+    """Fetch GW live player points + team picks, reusing cached finished GWs."""
+    picks_path = OUT_DIR / f"league_{LEAGUE_ID}_picks.json"
+    existing = {}
+    if picks_path.exists():
+        existing = json.loads(picks_path.read_text(encoding="utf-8"))
+
+    live_pts = existing.get("live_pts", {})
+    picks_data = existing.get("picks", {})
+
+    finished_gws = {e["id"] for e in payload["events"] if e["finished"]}
     max_gw = max(
         e["id"] for e in payload["events"] if e["finished"] or e["is_current"]
     )
+    entries = [s["entry"] for s in payload["standings"]]
+
+    # Fetch missing or non-finished GW live points
+    live_to_fetch = [
+        gw for gw in range(1, max_gw + 1) if str(gw) not in live_pts or gw not in finished_gws
+    ]
+    if live_to_fetch:
+        print(f"Fetching live player points for GWs {live_to_fetch}...")
+        with ThreadPoolExecutor(max_workers=6) as ex:
+            futs = {ex.submit(fetch_json, f"event/{gw}/live/"): gw for gw in live_to_fetch}
+            for f in as_completed(futs):
+                gw = futs[f]
+                d = f.result()
+                live_pts[str(gw)] = {
+                    str(el["id"]): el["stats"]["total_points"] for el in d["elements"]
+                }
+
+    # Fetch missing or non-finished team-GW picks
+    pick_tasks = []
+    for e in entries:
+        e_key = str(e)
+        picks_data.setdefault(e_key, {})
+        for gw in range(1, max_gw + 1):
+            if str(gw) not in picks_data[e_key] or gw not in finished_gws:
+                pick_tasks.append((e, gw))
+
+    if pick_tasks:
+        print(f"Fetching picks for {len(pick_tasks)} team-gameweeks...")
+        with ThreadPoolExecutor(max_workers=8) as ex:
+            futs = {
+                ex.submit(fetch_json, f"entry/{e}/event/{gw}/picks/"): (e, gw)
+                for e, gw in pick_tasks
+            }
+            for f in as_completed(futs):
+                e, gw = futs[f]
+                d = f.result()
+                picks_data[str(e)][str(gw)] = {
+                    "chip": d.get("active_chip"),
+                    "eh_pts": d.get("entry_history", {}).get("points", 0),
+                    "picks": [
+                        [p["element"], p["multiplier"], p["is_captain"], p["is_vice_captain"]]
+                        for p in d.get("picks", [])
+                        if p["multiplier"] > 0
+                    ],
+                }
+
+    return {"players": players, "live_pts": live_pts, "picks": picks_data}
+
+
+def build_compact(payload: dict, picks_cache: dict) -> dict:
+    max_gw = max(
+        e["id"] for e in payload["events"] if e["finished"] or e["is_current"]
+    )
+
+    used_player_ids = set()
+    team_gw_picks = {}
+    live_pts = picks_cache.get("live_pts", {})
+    picks_map = picks_cache.get("picks", {})
+
+    for s in payload["standings"]:
+        eid = str(s["entry"])
+        gw_out = {}
+        for gw in range(1, max_gw + 1):
+            rec = picks_map.get(eid, {}).get(str(gw))
+            if not rec:
+                continue
+            gw_live = live_pts.get(str(gw), {})
+            tuples = []
+            for el_id, mult, _, _ in rec["picks"]:
+                used_player_ids.add(str(el_id))
+                pts = gw_live.get(str(el_id), 0)
+                tuples.append([el_id, pts, mult])
+            gw_out[str(gw)] = tuples
+        team_gw_picks[eid] = gw_out
+
+    all_players = picks_cache.get("players", {})
+    compact_players = {
+        pid: [
+            all_players[pid]["name"],
+            all_players[pid]["team"],
+            all_players[pid]["pos"],
+        ]
+        for pid in sorted(used_player_ids, key=int)
+        if pid in all_players
+    }
+
     return {
         "fetched_at": payload["fetched_at"],
         "league_id": payload["league_id"],
@@ -168,15 +278,21 @@ def build_compact(payload: dict) -> dict:
             }
             for eid, h in payload["histories"].items()
         },
+        "players": compact_players,
+        "picks": team_gw_picks,
     }
 
 
-def write_exports(payload: dict):
+def write_exports(payload: dict, picks_cache: dict):
     OUT_DIR.mkdir(parents=True, exist_ok=True)
 
     json_path = OUT_DIR / f"league_{LEAGUE_ID}.json"
     json_path.write_text(json.dumps(payload, indent=2), encoding="utf-8")
     print(f"Wrote {json_path}")
+
+    picks_path = OUT_DIR / f"league_{LEAGUE_ID}_picks.json"
+    picks_path.write_text(json.dumps(picks_cache), encoding="utf-8")
+    print(f"Wrote {picks_path}")
 
     finished_gws = {e["id"] for e in payload["events"] if e["finished"]}
     completed = [m for m in payload["matches"] if m["event"] in finished_gws]
@@ -333,8 +449,8 @@ def write_exports(payload: dict):
     print(f"Wrote {summary_csv}")
 
     # Inject compact JSON into index.html
-    compact = build_compact(payload)
-    compact_json = json.dumps(compact, separators=(",", ":")).replace("</", "<\\/")
+    compact = build_compact(payload, picks_cache)
+    compact_json = json.dumps(compact, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     if HTML_PATH.exists():
         html = HTML_PATH.read_text(encoding="utf-8")
         pattern = r"<!-- FPL_DATA_START -->.*?<!-- FPL_DATA_END -->"
@@ -343,7 +459,7 @@ def write_exports(payload: dict):
             f'  <script id="fpl-data" type="application/json">{compact_json}</script>\n'
             "  <!-- FPL_DATA_END -->"
         )
-        new_html, count = re.subn(pattern, replacement, html, flags=re.S)
+        new_html, count = re.subn(pattern, lambda _: replacement, html, flags=re.S)
         if count != 1:
             raise RuntimeError("Could not locate FPL_DATA markers in index.html")
         HTML_PATH.write_text(new_html, encoding="utf-8")
@@ -355,18 +471,20 @@ def main():
     parser.add_argument(
         "--from-cache",
         action="store_true",
-        help="Reuse existing data/league_<id>.json without calling FPL API",
+        help="Reuse existing data/league_<id>.json & picks cache without calling FPL API",
     )
     args = parser.parse_args()
 
     cache_path = OUT_DIR / f"league_{LEAGUE_ID}.json"
-    if args.from_cache and cache_path.exists():
+    picks_path = OUT_DIR / f"league_{LEAGUE_ID}_picks.json"
+    if args.from_cache and cache_path.exists() and picks_path.exists():
         payload = json.loads(cache_path.read_text(encoding="utf-8"))
-        print(f"Loaded cached payload from {cache_path}")
+        picks_cache = json.loads(picks_path.read_text(encoding="utf-8"))
+        print(f"Loaded cached payload & picks from {OUT_DIR}")
     else:
-        payload = pull_from_api()
+        payload, picks_cache = pull_from_api()
 
-    write_exports(payload)
+    write_exports(payload, picks_cache)
 
 
 if __name__ == "__main__":

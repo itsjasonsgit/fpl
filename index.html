@@ -67,7 +67,7 @@
       padding: 20px 16px 48px;
       display: flex;
       flex-direction: column;
-      gap: 16px;
+      gap: 14px;
     }
 
     /* Header */
@@ -183,6 +183,59 @@
     button:focus-visible, .table-wrapper:focus-visible {
       outline: 2px solid var(--accent);
       outline-offset: 2px;
+    }
+
+    /* Tabs (Modern Web Guidance) */
+    .tabs-bar {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      overflow-x: auto;
+      border-bottom: 1px solid var(--border);
+      scrollbar-width: none;
+    }
+
+    .tabs-bar::-webkit-scrollbar { display: none; }
+
+    .tabs-bar [role="tab"] {
+      position: relative;
+      flex: none;
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 10px 14px;
+      cursor: pointer;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .tabs-bar [role="tab"]:hover { color: var(--text); }
+
+    .tabs-bar [role="tab"][aria-selected="true"] {
+      color: var(--accent);
+    }
+
+    .tabs-bar [role="tab"][aria-selected="true"]::after {
+      content: "";
+      position: absolute;
+      inset: auto 0 0;
+      border-block-end: 3px solid var(--accent);
+    }
+
+    /* Panels wrapper has no gap so hidden="until-found" panels never add empty spacing */
+    .tab-panels {
+      display: block;
+    }
+
+    .panel-inner {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
     }
 
     /* KPI Callouts */
@@ -348,9 +401,7 @@
       background: var(--surface-alt);
     }
 
-    table.league-table thead th:has(> button) {
-      padding: 0;
-    }
+    table.league-table thead th:has(> button) { padding: 0; }
 
     table.league-table thead th > button {
       width: 100%;
@@ -370,25 +421,14 @@
 
     table.league-table thead th:nth-child(1) > button { justify-content: center; }
     table.league-table thead th:nth-child(2) > button { justify-content: flex-start; }
-
     table.league-table thead th > button:hover { color: var(--text); }
+    table.league-table thead th[aria-sort] { color: var(--accent); }
 
-    table.league-table thead th[aria-sort] {
-      color: var(--accent);
-    }
-
-    .sort-icon {
-      width: 12px;
-      height: 12px;
-      flex: 0 0 auto;
-      opacity: 0.35;
-    }
-
+    .sort-icon { width: 12px; height: 12px; flex: 0 0 auto; opacity: 0.35; }
     th[aria-sort] .sort-icon { opacity: 1; }
     th[aria-sort="ascending"] .sort-icon .arrow-down { opacity: 0.25; }
     th[aria-sort="descending"] .sort-icon .arrow-up { opacity: 0.25; }
 
-    /* Sticky Team Column */
     table.league-table thead th:nth-child(2) {
       position: sticky;
       inset-inline-start: 0;
@@ -411,55 +451,24 @@
     }
 
     table.league-table tbody tr:hover td,
-    table.league-table tbody tr:hover th {
-      background: var(--surface-alt);
-    }
+    table.league-table tbody tr:hover th { background: var(--surface-alt); }
 
     table.league-table tbody tr.is-you td,
-    table.league-table tbody tr.is-you th {
-      background: var(--you-bg);
-    }
+    table.league-table tbody tr.is-you th { background: var(--you-bg); }
 
     table.league-table tbody tr.is-selected td,
-    table.league-table tbody tr.is-selected th {
-      background: var(--selected-bg);
-    }
+    table.league-table tbody tr.is-selected th { background: var(--selected-bg); }
 
     @media (prefers-reduced-motion: reduce) {
       ::view-transition-group(*),
       ::view-transition-old(*),
-      ::view-transition-new(*) {
-        animation: none;
-      }
+      ::view-transition-new(*) { animation: none; }
     }
 
-    .team-cell {
-      display: flex;
-      flex-direction: column;
-      gap: 1px;
-      max-width: 185px;
-    }
-
-    .team-name-row {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      font-weight: 700;
-      font-size: 13px;
-    }
-
-    .team-name {
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .mgr-name {
-      font-size: 12px;
-      font-weight: 400;
-      color: var(--muted);
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
+    .team-cell { display: flex; flex-direction: column; gap: 1px; max-width: 185px; }
+    .team-name-row { display: flex; align-items: center; gap: 6px; font-weight: 700; font-size: 13px; }
+    .team-name { overflow: hidden; text-overflow: ellipsis; }
+    .mgr-name { font-size: 12px; font-weight: 400; color: var(--muted); overflow: hidden; text-overflow: ellipsis; }
 
     .you-tag {
       font-size: 11px;
@@ -473,269 +482,324 @@
     }
 
     /* Inline mini whisker bar for ±SD cells */
-    .sd-cell {
-      display: inline-flex;
-      flex-direction: column;
-      align-items: flex-end;
-      gap: 3px;
-      min-width: 64px;
-    }
-
-    .sd-val {
-      font-size: 12px;
-      font-weight: 700;
-    }
-
-    .mini-whisker {
-      position: relative;
-      width: 64px;
-      height: 8px;
-    }
-
-    .mini-whisker .mw-rail {
-      position: absolute;
-      left: 0; right: 0; top: 3.5px;
-      height: 1px;
-      background: var(--border);
-    }
-
-    .mini-whisker .mw-range {
-      position: absolute;
-      top: 3px;
-      height: 2px;
-      border-radius: 999px;
-      background: var(--muted);
-      opacity: 0.45;
-    }
-
-    .mini-whisker .mw-band {
-      position: absolute;
-      top: 1.5px;
-      height: 5px;
-      border-radius: 999px;
-    }
-
+    .sd-cell { display: inline-flex; flex-direction: column; align-items: flex-end; gap: 3px; min-width: 64px; }
+    .sd-val { font-size: 12px; font-weight: 700; }
+    .mini-whisker { position: relative; width: 64px; height: 8px; }
+    .mini-whisker .mw-rail { position: absolute; left: 0; right: 0; top: 3.5px; height: 1px; background: var(--border); }
+    .mini-whisker .mw-range { position: absolute; top: 3px; height: 2px; border-radius: 999px; background: var(--muted); opacity: 0.45; }
+    .mini-whisker .mw-band { position: absolute; top: 1.5px; height: 5px; border-radius: 999px; }
     .mini-whisker .mw-band.for { background: var(--accent); opacity: 0.78; }
     .mini-whisker .mw-band.agst { background: var(--warn); opacity: 0.82; }
-
     .mini-whisker .mw-dot {
-      position: absolute;
-      top: 1px;
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      transform: translateX(-50%);
-      background: var(--text);
-      border: 1px solid var(--surface);
+      position: absolute; top: 1px; width: 6px; height: 6px; border-radius: 50%;
+      transform: translateX(-50%); background: var(--text); border: 1px solid var(--surface);
     }
 
-    .form-dots {
-      display: inline-flex;
-      align-items: center;
-      gap: 3px;
-    }
-
+    .form-dots { display: inline-flex; align-items: center; gap: 3px; }
     .dot {
-      width: 18px;
-      height: 18px;
-      border-radius: 4px;
-      font-size: 11px;
-      font-weight: 700;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
+      width: 18px; height: 18px; border-radius: 4px; font-size: 11px; font-weight: 700;
+      display: inline-flex; align-items: center; justify-content: center;
     }
-
     .dot.W { background: var(--good-soft); color: var(--good); }
     .dot.L { background: var(--bad-soft); color: var(--bad); }
     .dot.D { background: var(--surface-alt); color: var(--muted); }
 
     /* Stability Whisker Chart */
-    .whisker-wrap {
-      padding: 10px 14px 12px;
-      overflow-x: auto;
-    }
-
-    svg.whisker-svg {
-      width: 100%;
-      min-width: 640px;
-      height: auto;
-      display: block;
-    }
-
+    .whisker-wrap { padding: 10px 14px 12px; overflow-x: auto; }
+    svg.whisker-svg { width: 100%; min-width: 640px; height: auto; display: block; }
     .w-row { cursor: pointer; }
     .w-row:hover .w-bg { opacity: 1; }
 
     .legend-bar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 14px;
-      padding: 0 14px 12px;
-      font-size: 12px;
-      color: var(--muted);
+      display: flex; flex-wrap: wrap; align-items: center; gap: 14px;
+      padding: 0 14px 12px; font-size: 12px; color: var(--muted);
     }
-
-    .legend-item {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
-
+    .legend-item { display: inline-flex; align-items: center; gap: 6px; }
     .lg-line { width: 16px; height: 2px; background: var(--muted); opacity: 0.6; }
     .lg-band { width: 18px; height: 8px; border-radius: 999px; background: var(--accent); opacity: 0.45; }
     .lg-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--text); }
     .lg-gw { width: 5px; height: 5px; border-radius: 50%; background: var(--accent); opacity: 0.7; }
 
     /* Lower Grid: Scatter + Inspector */
-    .lower-grid {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
-      gap: 16px;
-      align-items: start;
-    }
+    .lower-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 16px; align-items: start; }
+    @media (max-width: 900px) { .lower-grid { grid-template-columns: 1fr; } }
 
-    @media (max-width: 900px) {
-      .lower-grid { grid-template-columns: 1fr; }
-    }
-
-    .scatter-wrap {
-      padding: 12px 14px 14px;
-    }
-
-    svg.scatter {
-      width: 100%;
-      height: auto;
-      display: block;
-      overflow: visible;
-    }
-
+    .scatter-wrap { padding: 12px 14px 14px; }
+    svg.scatter { width: 100%; height: auto; display: block; overflow: visible; }
     .scatter-node { cursor: pointer; }
     .scatter-node:hover circle { stroke-width: 3; }
 
     /* Inspector */
-    .inspector-body {
-      padding: 12px 14px 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .inspector-chips {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
+    .inspector-body { padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 12px; }
+    .inspector-chips { display: flex; flex-wrap: wrap; gap: 6px; }
 
     .gw-strip-box {
-      position: relative;
-      height: 92px;
-      padding: 8px 6px 18px;
-      background: var(--surface-alt);
-      border-radius: 8px;
-      overflow: hidden;
+      position: relative; height: 92px; padding: 8px 6px 18px;
+      background: var(--surface-alt); border-radius: 8px; overflow: hidden;
     }
-
-    .gw-sd-band {
-      position: absolute;
-      left: 0; right: 0;
-      background: var(--accent-soft);
-      pointer-events: none;
-    }
-
-    .gw-avg-line {
-      position: absolute;
-      left: 0; right: 0;
-      border-top: 1.5px dashed var(--accent);
-      opacity: 0.7;
-      pointer-events: none;
-    }
-
-    .gw-avg-tag {
-      position: absolute;
-      right: 6px;
-      transform: translateY(-100%);
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--accent);
-      pointer-events: none;
-    }
-
-    .gw-strip {
-      position: relative;
-      z-index: 1;
-      display: grid;
-      gap: 4px;
-      align-items: end;
-      height: 100%;
-    }
-
-    .gw-col {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: flex-end;
-      height: 100%;
-      position: relative;
-    }
-
-    .gw-bar {
-      width: 100%;
-      max-width: 18px;
-      border-radius: 3px 3px 0 0;
-      min-height: 4px;
-    }
-
+    .gw-sd-band { position: absolute; left: 0; right: 0; background: var(--accent-soft); pointer-events: none; }
+    .gw-avg-line { position: absolute; left: 0; right: 0; border-top: 1.5px dashed var(--accent); opacity: 0.7; pointer-events: none; }
+    .gw-avg-tag { position: absolute; right: 6px; transform: translateY(-100%); font-size: 11px; font-weight: 700; color: var(--accent); pointer-events: none; }
+    .gw-strip { position: relative; z-index: 1; display: grid; gap: 4px; align-items: end; height: 100%; }
+    .gw-col { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; position: relative; }
+    .gw-bar { width: 100%; max-width: 18px; border-radius: 3px 3px 0 0; min-height: 4px; }
     .gw-bar.W { background: var(--good); }
     .gw-bar.L { background: var(--bad); }
     .gw-bar.D { background: var(--muted); }
+    .gw-lbl { position: absolute; bottom: -16px; font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
 
-    .gw-lbl {
-      position: absolute;
-      bottom: -16px;
-      font-size: 11px;
-      color: var(--muted);
-      font-variant-numeric: tabular-nums;
-    }
-
-    .match-log-wrap {
-      max-height: 290px;
-      overflow: auto;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-    }
-
-    table.log-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 12px;
-      font-variant-numeric: tabular-nums;
-    }
-
-    table.log-table th,
-    table.log-table td {
-      padding: 6px 8px;
-      border-bottom: 1px solid var(--border);
-      text-align: right;
-      white-space: nowrap;
-    }
-
-    table.log-table th:nth-child(2),
-    table.log-table td:nth-child(2) { text-align: left; }
-
-    table.log-table thead th {
-      position: sticky;
-      top: 0;
-      background: var(--surface-alt);
-      color: var(--muted);
-      font-weight: 700;
-    }
-
+    .match-log-wrap { max-height: 290px; overflow: auto; border: 1px solid var(--border); border-radius: 8px; }
+    table.log-table { width: 100%; border-collapse: collapse; font-size: 12px; font-variant-numeric: tabular-nums; }
+    table.log-table th, table.log-table td { padding: 6px 8px; border-bottom: 1px solid var(--border); text-align: right; white-space: nowrap; }
+    table.log-table th:nth-child(2), table.log-table td:nth-child(2) { text-align: left; }
+    table.log-table thead th { position: sticky; top: 0; background: var(--surface-alt); color: var(--muted); font-weight: 700; }
     table.log-table tbody tr:last-child td { border-bottom: 0; }
 
     .pos { color: var(--good); font-weight: 700; }
     .neg { color: var(--bad); font-weight: 700; }
     .muted { color: var(--muted); }
+
+    /* Players Tab: Stacked Bar Graph & Captaincy Stripes */
+    .player-filter-bar {
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface-alt);
+    }
+
+    .player-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color 120ms ease, opacity 120ms ease;
+    }
+
+    .player-chip:hover { border-color: var(--accent); }
+    .player-chip[aria-pressed="true"] { border-color: var(--text); box-shadow: 0 0 0 1px var(--text); }
+    .player-chip .swatch { width: 9px; height: 9px; border-radius: 3px; flex: 0 0 auto; }
+
+    .stack-list {
+      padding: 8px 14px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      overflow-x: auto;
+    }
+
+    .stack-header, .stack-row {
+      display: grid;
+      grid-template-columns: 175px minmax(360px, 1fr) 114px 56px;
+      align-items: center;
+      gap: 10px;
+      min-width: 720px;
+    }
+
+    .stack-header {
+      padding: 4px 8px 6px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .stack-header span:nth-child(3),
+    .stack-header span:nth-child(4) { text-align: right; }
+
+    .stack-row {
+      padding: 5px 8px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 120ms ease;
+    }
+
+    .stack-row:hover { background: var(--surface-alt); }
+    .stack-row.is-you { background: var(--you-bg); }
+    .stack-row.is-selected { background: var(--selected-bg); }
+
+    .stack-team {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .stack-team-top {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 13px;
+      font-weight: 700;
+      min-width: 0;
+    }
+
+    .stack-team-top .rk {
+      font-size: 11px;
+      color: var(--muted);
+      width: 18px;
+      flex: 0 0 auto;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stack-team-top .nm {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .stack-team-mgr {
+      padding-left: 23px;
+      font-size: 12px;
+      color: var(--muted);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .stack-track {
+      height: 28px;
+      background: var(--surface-alt);
+      border-radius: 6px;
+      display: flex;
+      align-items: stretch;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .seg-group {
+      display: flex;
+      align-items: stretch;
+      height: 100%;
+      flex: 0 0 auto;
+      border-right: 1px solid var(--surface);
+      transition: opacity 140ms ease;
+      position: relative;
+    }
+
+    .seg-group:last-child { border-right: 0; }
+    .seg-group.is-dimmed { opacity: 0.16; }
+
+    .seg-base {
+      height: 100%;
+      background: var(--seg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      padding: 0 2px;
+    }
+
+    .seg-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: #ffffff;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      pointer-events: none;
+    }
+
+    /* 1px diagonal stripe in exact same color for captaincy + triple captaincy bonus */
+    .seg-cap {
+      height: 100%;
+      background-color: color-mix(in srgb, var(--seg) 14%, var(--surface));
+      background-image: repeating-linear-gradient(
+        -45deg,
+        var(--seg) 0px,
+        var(--seg) 1px,
+        transparent 1px,
+        transparent 4px
+      );
+      border-left: 1px solid color-mix(in srgb, var(--seg) 65%, var(--surface));
+      box-shadow: inset 0 1px 0 color-mix(in srgb, var(--seg) 50%, transparent),
+                  inset 0 -1px 0 color-mix(in srgb, var(--seg) 50%, transparent);
+    }
+
+    .stack-capt {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 5px;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .stack-capt-val {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .tc-pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: var(--warn-soft);
+      color: var(--warn);
+      line-height: 1.4;
+    }
+
+    .stack-total {
+      text-align: right;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .lg-solid { width: 16px; height: 10px; border-radius: 3px; background: var(--accent); }
+    .lg-stripe {
+      width: 16px; height: 10px; border-radius: 3px;
+      background-color: color-mix(in srgb, var(--accent) 14%, var(--surface));
+      background-image: repeating-linear-gradient(-45deg, var(--accent) 0px, var(--accent) 1px, transparent 1px, transparent 4px);
+      border: 1px solid color-mix(in srgb, var(--accent) 55%, transparent);
+    }
+
+    /* Floating hover tooltip for stacked bar segments */
+    .seg-tooltip {
+      position: fixed;
+      z-index: 50;
+      pointer-events: none;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 12px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.22);
+      max-width: 260px;
+      display: none;
+    }
+
+    .seg-tooltip.visible { display: block; }
+    .tt-head { display: flex; align-items: center; gap: 6px; font-weight: 700; margin-bottom: 3px; }
+    .tt-dot { width: 9px; height: 9px; border-radius: 3px; flex: 0 0 auto; }
+    .tt-row { display: flex; justify-content: space-between; gap: 14px; font-variant-numeric: tabular-nums; }
+    .tt-muted { color: var(--muted); }
+
+    /* Player Breakdown Table */
+    .pb-table-wrap { max-height: 360px; overflow: auto; }
+    table.pb-table { width: 100%; border-collapse: collapse; font-size: 12px; font-variant-numeric: tabular-nums; }
+    table.pb-table th, table.pb-table td { padding: 7px 10px; border-bottom: 1px solid var(--border); text-align: right; white-space: nowrap; }
+    table.pb-table th:first-child, table.pb-table td:first-child { text-align: left; }
+    table.pb-table thead th { position: sticky; top: 0; background: var(--surface-alt); color: var(--muted); font-weight: 700; }
+    table.pb-table tbody tr:last-child td { border-bottom: 0; }
+
+    .pb-player { display: inline-flex; align-items: center; gap: 7px; font-weight: 600; }
+    .pb-swatch { width: 10px; height: 10px; border-radius: 3px; flex: 0 0 auto; }
+    .pb-mini-bar { width: 96px; height: 10px; border-radius: 3px; background: var(--surface-alt); display: inline-flex; overflow: hidden; vertical-align: middle; }
   </style>
 </head>
 <body>
@@ -760,141 +824,222 @@
       </div>
     </header>
 
-    <section class="kpi-grid" id="kpi-grid" aria-label="League highlights"></section>
+    <!-- Tabs above the table -->
+    <div class="tabs-bar" focusgroup="tablist nomemory" role="tablist" aria-label="League analysis views">
+      <button type="button" role="tab" id="tab-teams" aria-selected="true" focusgroupstart>Teams &amp; H2H</button>
+      <button type="button" role="tab" id="tab-players" aria-selected="false">Players &amp; Captaincy</button>
+    </div>
 
-    <section class="card">
-      <div class="card-head">
-        <h2 class="card-title">H2H Table · Averages &amp; Variance (±SD)</h2>
-        <span class="chip">Click any header to sort · Click a row to inspect</span>
-      </div>
-      <div class="sr-only" role="status" id="sort-status"></div>
-      <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="table-caption">
-        <table class="league-table" id="league-table">
-          <caption id="table-caption" class="sr-only">EFL Championship Head-to-Head League Stats</caption>
-          <thead>
-            <tr>
-              <th scope="col" data-type="number" aria-sort="ascending">
-                <button type="button" commandfor="league-table" command="--sort" aria-description="Sortable">#</button>
-              </th>
-              <th scope="col" data-type="text">
-                <button type="button" commandfor="league-table" command="--sort" aria-description="Sortable">Team</button>
-              </th>
-              <th scope="col" data-type="number">
-                <button type="button" commandfor="league-table" command="--sort" aria-description="Sortable">Pts</button>
-              </th>
-              <th scope="col" data-type="number">
-                <button type="button" commandfor="league-table" command="--sort" aria-description="Sortable">W-D-L</button>
-              </th>
-              <th scope="col" data-type="number">
-                <button type="button" commandfor="league-table" command="--sort" aria-description="Sortable">Avg For</button>
-              </th>
-              <th scope="col" data-type="number">
-                <button type="button" commandfor="league-table" command="--sort" aria-description="Sortable">± For</button>
-              </th>
-              <th scope="col" data-type="number">
-                <button type="button" commandfor="league-table" command="--sort" aria-description="Sortable">Avg Agst</button>
-              </th>
-              <th scope="col" data-type="number">
-                <button type="button" commandfor="league-table" command="--sort" aria-description="Sortable">± Agst</button>
-              </th>
-              <th scope="col" data-type="number">
-                <button type="button" commandfor="league-table" command="--sort" aria-description="Sortable">Avg Diff</button>
-              </th>
-              <th scope="col" data-type="number">
-                <button type="button" commandfor="league-table" command="--sort" aria-description="Sortable">xPts</button>
-              </th>
-              <th scope="col" data-type="number">
-                <button type="button" commandfor="league-table" command="--sort" aria-description="Sortable">Luck</button>
-              </th>
-              <th scope="col" data-type="number">
-                <button type="button" commandfor="league-table" command="--sort" aria-description="Sortable">Hits</button>
-              </th>
-              <th scope="col" data-type="number">
-                <button type="button" commandfor="league-table" command="--sort" aria-description="Sortable">Bench</button>
-              </th>
-              <th scope="col">Last 5</th>
-            </tr>
-          </thead>
-          <tbody id="league-tbody"></tbody>
-        </table>
-      </div>
-    </section>
+    <div class="tab-panels">
+      <!-- PANEL 1: Teams & H2H -->
+      <div role="tabpanel" id="panel-teams" aria-labelledby="tab-teams">
+        <div class="panel-inner">
+          <section class="kpi-grid" id="kpi-grid" aria-label="League highlights"></section>
 
-    <!-- Dedicated Score Stability Whisker Chart -->
-    <section class="card">
-      <div class="card-head">
-        <h2 class="card-title">Score Stability · Avg ± 1 SD &amp; Range</h2>
-        <div class="card-head-right">
-          <div class="segmented" role="group" aria-label="Stability metric">
-            <button type="button" data-stab-mode="for" aria-pressed="true">Score For</button>
-            <button type="button" data-stab-mode="agst" aria-pressed="false">Score Against</button>
-          </div>
-          <div class="segmented" role="group" aria-label="Stability sort order">
-            <button type="button" data-stab-sort="steady" aria-pressed="true">Most Stable</button>
-            <button type="button" data-stab-sort="wild" aria-pressed="false">Wildest</button>
-            <button type="button" data-stab-sort="avg" aria-pressed="false">Highest Avg</button>
-          </div>
-        </div>
-      </div>
-      <div class="whisker-wrap">
-        <svg id="whisker-svg" class="whisker-svg" viewBox="0 0 920 460" role="img" aria-label="Score stability whisker chart showing mean, standard deviation band, and min-max range per team"></svg>
-      </div>
-      <div class="legend-bar">
-        <span class="legend-item"><span class="lg-line"></span>Min–Max range</span>
-        <span class="legend-item"><span class="lg-band" id="legend-band"></span>Typical ±1 SD band</span>
-        <span class="legend-item"><span class="lg-dot"></span>Average</span>
-        <span class="legend-item"><span class="lg-gw" id="legend-gw"></span>Individual GW scores</span>
-      </div>
-    </section>
+          <section class="card">
+            <div class="card-head">
+              <h2 class="card-title">H2H Table · Averages &amp; Variance (±SD)</h2>
+              <span class="chip">Click any header to sort · Click a row to inspect</span>
+            </div>
+            <div class="sr-only" role="status" id="sort-status"></div>
+            <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="table-caption">
+              <table class="league-table" id="league-table">
+                <caption id="table-caption" class="sr-only">EFL Championship Head-to-Head League Stats</caption>
+                <thead>
+                  <tr>
+                    <th scope="col" data-type="number" aria-sort="ascending">
+                      <button type="button" commandfor="league-table" command="--sort" aria-description="Sortable">#</button>
+                    </th>
+                    <th scope="col" data-type="text">
+                      <button type="button" commandfor="league-table" command="--sort" aria-description="Sortable">Team</button>
+                    </th>
+                    <th scope="col" data-type="number">
+                      <button type="button" commandfor="league-table" command="--sort" aria-description="Sortable">Pts</button>
+                    </th>
+                    <th scope="col" data-type="number">
+                      <button type="button" commandfor="league-table" command="--sort" aria-description="Sortable">W-D-L</button>
+                    </th>
+                    <th scope="col" data-type="number">
+                      <button type="button" commandfor="league-table" command="--sort" aria-description="Sortable">Avg For</button>
+                    </th>
+                    <th scope="col" data-type="number">
+                      <button type="button" commandfor="league-table" command="--sort" aria-description="Sortable">± For</button>
+                    </th>
+                    <th scope="col" data-type="number">
+                      <button type="button" commandfor="league-table" command="--sort" aria-description="Sortable">Avg Agst</button>
+                    </th>
+                    <th scope="col" data-type="number">
+                      <button type="button" commandfor="league-table" command="--sort" aria-description="Sortable">± Agst</button>
+                    </th>
+                    <th scope="col" data-type="number">
+                      <button type="button" commandfor="league-table" command="--sort" aria-description="Sortable">Avg Diff</button>
+                    </th>
+                    <th scope="col" data-type="number">
+                      <button type="button" commandfor="league-table" command="--sort" aria-description="Sortable">xPts</button>
+                    </th>
+                    <th scope="col" data-type="number">
+                      <button type="button" commandfor="league-table" command="--sort" aria-description="Sortable">Luck</button>
+                    </th>
+                    <th scope="col" data-type="number">
+                      <button type="button" commandfor="league-table" command="--sort" aria-description="Sortable">Hits</button>
+                    </th>
+                    <th scope="col" data-type="number">
+                      <button type="button" commandfor="league-table" command="--sort" aria-description="Sortable">Bench</button>
+                    </th>
+                    <th scope="col">Last 5</th>
+                  </tr>
+                </thead>
+                <tbody id="league-tbody"></tbody>
+              </table>
+            </div>
+          </section>
 
-    <section class="lower-grid">
-      <div class="card">
-        <div class="card-head">
-          <h2 class="card-title">Avg For vs. Avg Against</h2>
-          <span class="chip">Quadrants split at league avg</span>
-        </div>
-        <div class="scatter-wrap">
-          <svg id="scatter-svg" class="scatter" viewBox="0 0 520 350" role="img" aria-label="Scatter plot of average score for versus average score against"></svg>
+          <section class="card">
+            <div class="card-head">
+              <h2 class="card-title">Score Stability · Avg ± 1 SD &amp; Range</h2>
+              <div class="card-head-right">
+                <div class="segmented" role="group" aria-label="Stability metric">
+                  <button type="button" data-stab-mode="for" aria-pressed="true">Score For</button>
+                  <button type="button" data-stab-mode="agst" aria-pressed="false">Score Against</button>
+                </div>
+                <div class="segmented" role="group" aria-label="Stability sort order">
+                  <button type="button" data-stab-sort="steady" aria-pressed="true">Most Stable</button>
+                  <button type="button" data-stab-sort="wild" aria-pressed="false">Wildest</button>
+                  <button type="button" data-stab-sort="avg" aria-pressed="false">Highest Avg</button>
+                </div>
+              </div>
+            </div>
+            <div class="whisker-wrap">
+              <svg id="whisker-svg" class="whisker-svg" viewBox="0 0 920 460" role="img" aria-label="Score stability whisker chart showing mean, standard deviation band, and min-max range per team"></svg>
+            </div>
+            <div class="legend-bar">
+              <span class="legend-item"><span class="lg-line"></span>Min–Max range</span>
+              <span class="legend-item"><span class="lg-band" id="legend-band"></span>Typical ±1 SD band</span>
+              <span class="legend-item"><span class="lg-dot"></span>Average</span>
+              <span class="legend-item"><span class="lg-gw" id="legend-gw"></span>Individual GW scores</span>
+            </div>
+          </section>
+
+          <section class="lower-grid">
+            <div class="card">
+              <div class="card-head">
+                <h2 class="card-title">Avg For vs. Avg Against</h2>
+                <span class="chip">Quadrants split at league avg</span>
+              </div>
+              <div class="scatter-wrap">
+                <svg id="scatter-svg" class="scatter" viewBox="0 0 520 350" role="img" aria-label="Scatter plot of average score for versus average score against"></svg>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <h2 class="card-title" id="inspector-title">Team Match Log</h2>
+                <span class="chip accent" id="inspector-manager">Select a team</span>
+              </div>
+              <div class="inspector-body">
+                <div class="inspector-chips" id="inspector-chips"></div>
+                <div class="gw-strip-box" id="gw-strip-box" aria-label="Gameweek scores bar strip with average and standard deviation band">
+                  <div class="gw-sd-band" id="gw-sd-band"></div>
+                  <div class="gw-avg-line" id="gw-avg-line"></div>
+                  <span class="gw-avg-tag" id="gw-avg-tag"></span>
+                  <div class="gw-strip" id="gw-strip"></div>
+                </div>
+                <div class="match-log-wrap">
+                  <table class="log-table">
+                    <thead>
+                      <tr>
+                        <th>GW</th>
+                        <th>Opponent</th>
+                        <th>For</th>
+                        <th>Agst</th>
+                        <th>Diff</th>
+                        <th>Res</th>
+                        <th>Bench</th>
+                        <th>Hit</th>
+                      </tr>
+                    </thead>
+                    <tbody id="log-tbody"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </section>
         </div>
       </div>
 
-      <div class="card">
-        <div class="card-head">
-          <h2 class="card-title" id="inspector-title">Team Match Log</h2>
-          <span class="chip accent" id="inspector-manager">Select a team</span>
-        </div>
-        <div class="inspector-body">
-          <div class="inspector-chips" id="inspector-chips"></div>
-          <div class="gw-strip-box" id="gw-strip-box" aria-label="Gameweek scores bar strip with average and standard deviation band">
-            <div class="gw-sd-band" id="gw-sd-band"></div>
-            <div class="gw-avg-line" id="gw-avg-line"></div>
-            <span class="gw-avg-tag" id="gw-avg-tag"></span>
-            <div class="gw-strip" id="gw-strip"></div>
-          </div>
-          <div class="match-log-wrap">
-            <table class="log-table">
-              <thead>
-                <tr>
-                  <th>GW</th>
-                  <th>Opponent</th>
-                  <th>For</th>
-                  <th>Agst</th>
-                  <th>Diff</th>
-                  <th>Res</th>
-                  <th>Bench</th>
-                  <th>Hit</th>
-                </tr>
-              </thead>
-              <tbody id="log-tbody"></tbody>
-            </table>
-          </div>
+      <!-- PANEL 2: Players & Captaincy -->
+      <div role="tabpanel" id="panel-players" aria-labelledby="tab-players" hidden="until-found">
+        <div class="panel-inner">
+          <section class="kpi-grid" id="player-kpi-grid" aria-label="Player and captaincy highlights"></section>
+
+          <section class="card">
+            <div class="card-head">
+              <h2 class="card-title">Scoring by Player &amp; Captaincy</h2>
+              <div class="card-head-right">
+                <div class="segmented" role="group" aria-label="Sort teams in player chart">
+                  <button type="button" data-psort="total" aria-pressed="true">Total Pts</button>
+                  <button type="button" data-psort="capt" aria-pressed="false">Capt Bonus</button>
+                  <button type="button" data-psort="rank" aria-pressed="false">League Rank</button>
+                </div>
+                <div class="segmented" role="group" aria-label="Segment grouping">
+                  <button type="button" data-pgroup="top10" aria-pressed="true">Top 10 + Other</button>
+                  <button type="button" data-pgroup="all" aria-pressed="false">All Players</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="player-filter-bar" id="player-filter-bar" aria-label="Highlight player across teams"></div>
+
+            <div class="stack-list">
+              <div class="stack-header">
+                <span>Team</span>
+                <span>Player Points (Solid = Base · Striped = Captain &amp; TC Bonus)</span>
+                <span>Capt Pts</span>
+                <span>Total</span>
+              </div>
+              <div id="stack-rows"></div>
+            </div>
+
+            <div class="legend-bar">
+              <span class="legend-item"><span class="lg-solid"></span>Player base (1×)</span>
+              <span class="legend-item"><span class="lg-stripe"></span>Captaincy bonus (+1× C, +2× TC)</span>
+              <span class="legend-item"><span class="tc-pill">TC</span>Triple Captain used in window</span>
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="card-head">
+              <h2 class="card-title" id="pb-title">Squad Scoring Breakdown</h2>
+              <span class="chip accent" id="pb-manager">Click any team bar above</span>
+            </div>
+            <div class="pb-table-wrap">
+              <table class="pb-table">
+                <thead>
+                  <tr>
+                    <th>Player</th>
+                    <th>Club · Pos</th>
+                    <th>Apps</th>
+                    <th>Base</th>
+                    <th>Capt Bonus</th>
+                    <th>C / TC</th>
+                    <th>Total</th>
+                    <th>Share</th>
+                    <th>Split</th>
+                  </tr>
+                </thead>
+                <tbody id="pb-tbody"></tbody>
+              </table>
+            </div>
+          </section>
         </div>
       </div>
-    </section>
+    </div>
   </main>
 
+  <div class="seg-tooltip" id="seg-tooltip" role="tooltip"></div>
+
   <!-- FPL_DATA_START -->
-  <script id="fpl-data" type="application/json">{"fetched_at":"2026-12-20T03:24:05.943363+00:00","league_id":263830,"highlight_manager_id":2963978,"league_name":"EFL Championship","events":[{"id":1,"name":"Gameweek 1","deadline_time":"2026-08-21T17:30:00Z","finished":true,"data_checked":true,"is_current":false,"average_entry_score":50,"highest_score":131},{"id":2,"name":"Gameweek 2","deadline_time":"2026-08-28T17:30:00Z","finished":true,"data_checked":true,"is_current":false,"average_entry_score":81,"highest_score":161},{"id":3,"name":"Gameweek 3","deadline_time":"2026-09-04T17:30:00Z","finished":true,"data_checked":true,"is_current":false,"average_entry_score":51,"highest_score":119},{"id":4,"name":"Gameweek 4","deadline_time":"2026-09-12T12:30:00Z","finished":true,"data_checked":true,"is_current":false,"average_entry_score":69,"highest_score":151},{"id":5,"name":"Gameweek 5","deadline_time":"2026-09-18T17:30:00Z","finished":true,"data_checked":true,"is_current":false,"average_entry_score":48,"highest_score":126},{"id":6,"name":"Gameweek 6","deadline_time":"2026-10-10T10:00:00Z","finished":true,"data_checked":true,"is_current":false,"average_entry_score":58,"highest_score":131},{"id":7,"name":"Gameweek 7","deadline_time":"2026-10-17T10:00:00Z","finished":true,"data_checked":true,"is_current":false,"average_entry_score":59,"highest_score":122},{"id":8,"name":"Gameweek 8","deadline_time":"2026-10-23T17:30:00Z","finished":true,"data_checked":true,"is_current":false,"average_entry_score":45,"highest_score":120},{"id":9,"name":"Gameweek 9","deadline_time":"2026-10-31T11:00:00Z","finished":true,"data_checked":true,"is_current":false,"average_entry_score":47,"highest_score":122},{"id":10,"name":"Gameweek 10","deadline_time":"2026-11-06T18:30:00Z","finished":true,"data_checked":true,"is_current":false,"average_entry_score":55,"highest_score":139},{"id":11,"name":"Gameweek 11","deadline_time":"2026-11-21T11:00:00Z","finished":true,"data_checked":true,"is_current":false,"average_entry_score":35,"highest_score":106},{"id":12,"name":"Gameweek 12","deadline_time":"2026-11-27T18:30:00Z","finished":true,"data_checked":true,"is_current":false,"average_entry_score":46,"highest_score":115},{"id":13,"name":"Gameweek 13","deadline_time":"2026-12-01T18:30:00Z","finished":true,"data_checked":true,"is_current":false,"average_entry_score":43,"highest_score":111},{"id":14,"name":"Gameweek 14","deadline_time":"2026-12-05T11:00:00Z","finished":true,"data_checked":true,"is_current":false,"average_entry_score":48,"highest_score":122},{"id":15,"name":"Gameweek 15","deadline_time":"2026-12-12T13:30:00Z","finished":true,"data_checked":true,"is_current":false,"average_entry_score":55,"highest_score":145},{"id":16,"name":"Gameweek 16","deadline_time":"2026-12-19T11:00:00Z","finished":false,"data_checked":false,"is_current":true,"average_entry_score":38,"highest_score":112}],"standings":[{"entry":4341982,"team":"Park Jay-Sung","manager":"Sean Parker","rank":1,"last_rank":1,"total":30,"played":15,"w":10,"d":0,"l":5,"pf":935},{"entry":1825897,"team":"Vini Maybe?????","manager":"Erik Eklof","rank":2,"last_rank":2,"total":30,"played":15,"w":10,"d":0,"l":5,"pf":893},{"entry":4528474,"team":"saka potatoes","manager":"Jan Riordan","rank":3,"last_rank":3,"total":30,"played":15,"w":10,"d":0,"l":5,"pf":841},{"entry":1681477,"team":"The Bulldog!","manager":"Sam Wellman","rank":4,"last_rank":4,"total":27,"played":15,"w":9,"d":0,"l":6,"pf":895},{"entry":7441005,"team":"Da Toffees","manager":"Sam Ferris","rank":5,"last_rank":5,"total":27,"played":15,"w":9,"d":0,"l":6,"pf":844},{"entry":531923,"team":"Lord of the Ings","manager":"Angus Roby","rank":6,"last_rank":6,"total":25,"played":15,"w":8,"d":1,"l":6,"pf":856},{"entry":7519057,"team":"Cardiff-ornication","manager":"Ben Warrilow-McCarthy","rank":7,"last_rank":7,"total":24,"played":15,"w":8,"d":0,"l":7,"pf":979},{"entry":780167,"team":"The Will of D. Ligt","manager":"Matt Hamdorf","rank":8,"last_rank":8,"total":23,"played":15,"w":7,"d":2,"l":6,"pf":949},{"entry":7689777,"team":"Change Name","manager":"Trent West","rank":9,"last_rank":9,"total":21,"played":15,"w":7,"d":0,"l":8,"pf":863},{"entry":1439546,"team":"Gramazio's Gunners","manager":"Alessandro Gramazio","rank":10,"last_rank":10,"total":21,"played":15,"w":7,"d":0,"l":8,"pf":805},{"entry":2963978,"team":"J","manager":"Jason Lange","rank":11,"last_rank":11,"total":21,"played":15,"w":7,"d":0,"l":8,"pf":790},{"entry":4312209,"team":"Pique Blinders H2H","manager":"Ryan Griffiths","rank":12,"last_rank":12,"total":18,"played":15,"w":6,"d":0,"l":9,"pf":816},{"entry":4291449,"team":"jellied eel jack","manager":"Darren Riordan","rank":13,"last_rank":13,"total":18,"played":15,"w":6,"d":0,"l":9,"pf":795},{"entry":1389473,"team":"Bowen Arrow","manager":"Dan Riordan","rank":14,"last_rank":14,"total":16,"played":15,"w":5,"d":1,"l":9,"pf":889},{"entry":2345898,"team":"The Snifferdogs","manager":"Riley Gosling","rank":15,"last_rank":15,"total":14,"played":15,"w":4,"d":2,"l":9,"pf":780},{"entry":1189302,"team":"The Swarm United","manager":"jurgen joarder","rank":16,"last_rank":16,"total":12,"played":15,"w":4,"d":0,"l":11,"pf":807}],"matches":[{"gw":1,"e1":2345898,"p1":53,"w1":0,"d1":0,"l1":1,"e2":2963978,"p2":64,"w2":1,"d2":0,"l2":0},{"gw":1,"e1":1439546,"p1":67,"w1":1,"d1":0,"l1":0,"e2":7441005,"p2":41,"w2":0,"d2":0,"l2":1},{"gw":1,"e1":4341982,"p1":50,"w1":0,"d1":0,"l1":1,"e2":4528474,"p2":54,"w2":1,"d2":0,"l2":0},{"gw":1,"e1":531923,"p1":45,"w1":0,"d1":0,"l1":1,"e2":1389473,"p2":63,"w2":1,"d2":0,"l2":0},{"gw":1,"e1":1825897,"p1":55,"w1":1,"d1":0,"l1":0,"e2":780167,"p2":51,"w2":0,"d2":0,"l2":1},{"gw":1,"e1":7519057,"p1":58,"w1":0,"d1":0,"l1":1,"e2":4312209,"p2":65,"w2":1,"d2":0,"l2":0},{"gw":1,"e1":7689777,"p1":77,"w1":1,"d1":0,"l1":0,"e2":1189302,"p2":44,"w2":0,"d2":0,"l2":1},{"gw":1,"e1":4291449,"p1":56,"w1":0,"d1":0,"l1":1,"e2":1681477,"p2":62,"w2":1,"d2":0,"l2":0},{"gw":2,"e1":2963978,"p1":96,"w1":1,"d1":0,"l1":0,"e2":4291449,"p2":80,"w2":0,"d2":0,"l2":1},{"gw":2,"e1":1681477,"p1":76,"w1":0,"d1":0,"l1":1,"e2":7689777,"p2":100,"w2":1,"d2":0,"l2":0},{"gw":2,"e1":1189302,"p1":72,"w1":0,"d1":0,"l1":1,"e2":7519057,"p2":104,"w2":1,"d2":0,"l2":0},{"gw":2,"e1":4312209,"p1":64,"w1":0,"d1":0,"l1":1,"e2":1825897,"p2":84,"w2":1,"d2":0,"l2":0},{"gw":2,"e1":780167,"p1":113,"w1":0,"d1":1,"l1":0,"e2":531923,"p2":113,"w2":0,"d2":1,"l2":0},{"gw":2,"e1":1389473,"p1":128,"w1":1,"d1":0,"l1":0,"e2":4341982,"p2":104,"w2":0,"d2":0,"l2":1},{"gw":2,"e1":4528474,"p1":92,"w1":1,"d1":0,"l1":0,"e2":1439546,"p2":61,"w2":0,"d2":0,"l2":1},{"gw":2,"e1":7441005,"p1":101,"w1":1,"d1":0,"l1":0,"e2":2345898,"p2":70,"w2":0,"d2":0,"l2":1},{"gw":3,"e1":1439546,"p1":37,"w1":0,"d1":0,"l1":1,"e2":2963978,"p2":68,"w2":1,"d2":0,"l2":0},{"gw":3,"e1":4341982,"p1":57,"w1":1,"d1":0,"l1":0,"e2":2345898,"p2":52,"w2":0,"d2":0,"l2":1},{"gw":3,"e1":531923,"p1":51,"w1":1,"d1":0,"l1":0,"e2":7441005,"p2":42,"w2":0,"d2":0,"l2":1},{"gw":3,"e1":1825897,"p1":53,"w1":1,"d1":0,"l1":0,"e2":4528474,"p2":39,"w2":0,"d2":0,"l2":1},{"gw":3,"e1":7519057,"p1":61,"w1":1,"d1":0,"l1":0,"e2":1389473,"p2":50,"w2":0,"d2":0,"l2":1},{"gw":3,"e1":7689777,"p1":44,"w1":0,"d1":0,"l1":1,"e2":780167,"p2":60,"w2":1,"d2":0,"l2":0},{"gw":3,"e1":4291449,"p1":70,"w1":1,"d1":0,"l1":0,"e2":4312209,"p2":66,"w2":0,"d2":0,"l2":1},{"gw":3,"e1":1681477,"p1":51,"w1":0,"d1":0,"l1":1,"e2":1189302,"p2":61,"w2":1,"d2":0,"l2":0},{"gw":4,"e1":2963978,"p1":55,"w1":0,"d1":0,"l1":1,"e2":1681477,"p2":68,"w2":1,"d2":0,"l2":0},{"gw":4,"e1":1189302,"p1":44,"w1":0,"d1":0,"l1":1,"e2":4291449,"p2":63,"w2":1,"d2":0,"l2":0},{"gw":4,"e1":4312209,"p1":76,"w1":0,"d1":0,"l1":1,"e2":7689777,"p2":97,"w2":1,"d2":0,"l2":0},{"gw":4,"e1":780167,"p1":110,"w1":1,"d1":0,"l1":0,"e2":7519057,"p2":98,"w2":0,"d2":0,"l2":1},{"gw":4,"e1":1389473,"p1":82,"w1":0,"d1":0,"l1":1,"e2":1825897,"p2":93,"w2":1,"d2":0,"l2":0},{"gw":4,"e1":4528474,"p1":52,"w1":0,"d1":0,"l1":1,"e2":531923,"p2":91,"w2":1,"d2":0,"l2":0},{"gw":4,"e1":7441005,"p1":112,"w1":1,"d1":0,"l1":0,"e2":4341982,"p2":85,"w2":0,"d2":0,"l2":1},{"gw":4,"e1":2345898,"p1":58,"w1":0,"d1":0,"l1":1,"e2":1439546,"p2":81,"w2":1,"d2":0,"l2":0},{"gw":5,"e1":4341982,"p1":45,"w1":1,"d1":0,"l1":0,"e2":2963978,"p2":42,"w2":0,"d2":0,"l2":1},{"gw":5,"e1":531923,"p1":68,"w1":1,"d1":0,"l1":0,"e2":1439546,"p2":49,"w2":0,"d2":0,"l2":1},{"gw":5,"e1":1825897,"p1":55,"w1":0,"d1":0,"l1":1,"e2":2345898,"p2":61,"w2":1,"d2":0,"l2":0},{"gw":5,"e1":7519057,"p1":54,"w1":0,"d1":0,"l1":1,"e2":7441005,"p2":55,"w2":1,"d2":0,"l2":0},{"gw":5,"e1":7689777,"p1":60,"w1":1,"d1":0,"l1":0,"e2":4528474,"p2":58,"w2":0,"d2":0,"l2":1},{"gw":5,"e1":4291449,"p1":52,"w1":0,"d1":0,"l1":1,"e2":1389473,"p2":60,"w2":1,"d2":0,"l2":0},{"gw":5,"e1":1681477,"p1":32,"w1":0,"d1":0,"l1":1,"e2":780167,"p2":44,"w2":1,"d2":0,"l2":0},{"gw":5,"e1":1189302,"p1":37,"w1":0,"d1":0,"l1":1,"e2":4312209,"p2":40,"w2":1,"d2":0,"l2":0},{"gw":6,"e1":2963978,"p1":54,"w1":1,"d1":0,"l1":0,"e2":1189302,"p2":41,"w2":0,"d2":0,"l2":1},{"gw":6,"e1":4312209,"p1":77,"w1":1,"d1":0,"l1":0,"e2":1681477,"p2":71,"w2":0,"d2":0,"l2":1},{"gw":6,"e1":780167,"p1":73,"w1":1,"d1":0,"l1":0,"e2":4291449,"p2":62,"w2":0,"d2":0,"l2":1},{"gw":6,"e1":1389473,"p1":66,"w1":1,"d1":0,"l1":0,"e2":7689777,"p2":61,"w2":0,"d2":0,"l2":1},{"gw":6,"e1":4528474,"p1":82,"w1":1,"d1":0,"l1":0,"e2":7519057,"p2":73,"w2":0,"d2":0,"l2":1},{"gw":6,"e1":7441005,"p1":37,"w1":0,"d1":0,"l1":1,"e2":1825897,"p2":50,"w2":1,"d2":0,"l2":0},{"gw":6,"e1":2345898,"p1":45,"w1":0,"d1":0,"l1":1,"e2":531923,"p2":48,"w2":1,"d2":0,"l2":0},{"gw":6,"e1":1439546,"p1":55,"w1":0,"d1":0,"l1":1,"e2":4341982,"p2":67,"w2":1,"d2":0,"l2":0},{"gw":7,"e1":531923,"p1":56,"w1":1,"d1":0,"l1":0,"e2":2963978,"p2":44,"w2":0,"d2":0,"l2":1},{"gw":7,"e1":1825897,"p1":61,"w1":0,"d1":0,"l1":1,"e2":4341982,"p2":63,"w2":1,"d2":0,"l2":0},{"gw":7,"e1":7519057,"p1":77,"w1":1,"d1":0,"l1":0,"e2":1439546,"p2":58,"w2":0,"d2":0,"l2":1},{"gw":7,"e1":7689777,"p1":57,"w1":0,"d1":0,"l1":1,"e2":2345898,"p2":58,"w2":1,"d2":0,"l2":0},{"gw":7,"e1":4291449,"p1":44,"w1":0,"d1":0,"l1":1,"e2":7441005,"p2":61,"w2":1,"d2":0,"l2":0},{"gw":7,"e1":1681477,"p1":64,"w1":1,"d1":0,"l1":0,"e2":4528474,"p2":53,"w2":0,"d2":0,"l2":1},{"gw":7,"e1":1189302,"p1":80,"w1":1,"d1":0,"l1":0,"e2":1389473,"p2":57,"w2":0,"d2":0,"l2":1},{"gw":7,"e1":4312209,"p1":77,"w1":1,"d1":0,"l1":0,"e2":780167,"p2":69,"w2":0,"d2":0,"l2":1},{"gw":8,"e1":2963978,"p1":44,"w1":0,"d1":0,"l1":1,"e2":4312209,"p2":48,"w2":1,"d2":0,"l2":0},{"gw":8,"e1":780167,"p1":39,"w1":0,"d1":0,"l1":1,"e2":1189302,"p2":71,"w2":1,"d2":0,"l2":0},{"gw":8,"e1":1389473,"p1":38,"w1":0,"d1":0,"l1":1,"e2":1681477,"p2":59,"w2":1,"d2":0,"l2":0},{"gw":8,"e1":4528474,"p1":31,"w1":0,"d1":0,"l1":1,"e2":4291449,"p2":48,"w2":1,"d2":0,"l2":0},{"gw":8,"e1":7441005,"p1":34,"w1":0,"d1":0,"l1":1,"e2":7689777,"p2":55,"w2":1,"d2":0,"l2":0},{"gw":8,"e1":2345898,"p1":26,"w1":0,"d1":0,"l1":1,"e2":7519057,"p2":64,"w2":1,"d2":0,"l2":0},{"gw":8,"e1":1439546,"p1":27,"w1":0,"d1":0,"l1":1,"e2":1825897,"p2":58,"w2":1,"d2":0,"l2":0},{"gw":8,"e1":4341982,"p1":61,"w1":1,"d1":0,"l1":0,"e2":531923,"p2":38,"w2":0,"d2":0,"l2":1},{"gw":9,"e1":1825897,"p1":54,"w1":0,"d1":0,"l1":1,"e2":2963978,"p2":55,"w2":1,"d2":0,"l2":0},{"gw":9,"e1":7519057,"p1":54,"w1":0,"d1":0,"l1":1,"e2":531923,"p2":68,"w2":1,"d2":0,"l2":0},{"gw":9,"e1":7689777,"p1":55,"w1":0,"d1":0,"l1":1,"e2":4341982,"p2":61,"w2":1,"d2":0,"l2":0},{"gw":9,"e1":4291449,"p1":46,"w1":0,"d1":0,"l1":1,"e2":1439546,"p2":55,"w2":1,"d2":0,"l2":0},{"gw":9,"e1":1681477,"p1":55,"w1":1,"d1":0,"l1":0,"e2":2345898,"p2":52,"w2":0,"d2":0,"l2":1},{"gw":9,"e1":1189302,"p1":63,"w1":1,"d1":0,"l1":0,"e2":7441005,"p2":51,"w2":0,"d2":0,"l2":1},{"gw":9,"e1":4312209,"p1":55,"w1":0,"d1":0,"l1":1,"e2":4528474,"p2":59,"w2":1,"d2":0,"l2":0},{"gw":9,"e1":780167,"p1":69,"w1":1,"d1":0,"l1":0,"e2":1389473,"p2":48,"w2":0,"d2":0,"l2":1},{"gw":10,"e1":2963978,"p1":43,"w1":0,"d1":0,"l1":1,"e2":780167,"p2":64,"w2":1,"d2":0,"l2":0},{"gw":10,"e1":1389473,"p1":76,"w1":1,"d1":0,"l1":0,"e2":4312209,"p2":58,"w2":0,"d2":0,"l2":1},{"gw":10,"e1":4528474,"p1":54,"w1":1,"d1":0,"l1":0,"e2":1189302,"p2":37,"w2":0,"d2":0,"l2":1},{"gw":10,"e1":7441005,"p1":66,"w1":1,"d1":0,"l1":0,"e2":1681477,"p2":58,"w2":0,"d2":0,"l2":1},{"gw":10,"e1":2345898,"p1":48,"w1":0,"d1":0,"l1":1,"e2":4291449,"p2":54,"w2":1,"d2":0,"l2":0},{"gw":10,"e1":1439546,"p1":54,"w1":1,"d1":0,"l1":0,"e2":7689777,"p2":45,"w2":0,"d2":0,"l2":1},{"gw":10,"e1":4341982,"p1":76,"w1":1,"d1":0,"l1":0,"e2":7519057,"p2":65,"w2":0,"d2":0,"l2":1},{"gw":10,"e1":531923,"p1":66,"w1":0,"d1":0,"l1":1,"e2":1825897,"p2":75,"w2":1,"d2":0,"l2":0},{"gw":11,"e1":7519057,"p1":44,"w1":0,"d1":0,"l1":1,"e2":2963978,"p2":65,"w2":1,"d2":0,"l2":0},{"gw":11,"e1":7689777,"p1":32,"w1":0,"d1":0,"l1":1,"e2":1825897,"p2":40,"w2":1,"d2":0,"l2":0},{"gw":11,"e1":4291449,"p1":27,"w1":1,"d1":0,"l1":0,"e2":531923,"p2":25,"w2":0,"d2":0,"l2":1},{"gw":11,"e1":1681477,"p1":39,"w1":1,"d1":0,"l1":0,"e2":4341982,"p2":31,"w2":0,"d2":0,"l2":1},{"gw":11,"e1":1189302,"p1":28,"w1":0,"d1":0,"l1":1,"e2":1439546,"p2":36,"w2":1,"d2":0,"l2":0},{"gw":11,"e1":4312209,"p1":29,"w1":0,"d1":0,"l1":1,"e2":2345898,"p2":38,"w2":1,"d2":0,"l2":0},{"gw":11,"e1":780167,"p1":35,"w1":0,"d1":0,"l1":1,"e2":7441005,"p2":37,"w2":1,"d2":0,"l2":0},{"gw":11,"e1":1389473,"p1":22,"w1":0,"d1":0,"l1":1,"e2":4528474,"p2":26,"w2":1,"d2":0,"l2":0},{"gw":12,"e1":2963978,"p1":53,"w1":1,"d1":0,"l1":0,"e2":1389473,"p2":50,"w2":0,"d2":0,"l2":1},{"gw":12,"e1":4528474,"p1":63,"w1":1,"d1":0,"l1":0,"e2":780167,"p2":50,"w2":0,"d2":0,"l2":1},{"gw":12,"e1":7441005,"p1":44,"w1":1,"d1":0,"l1":0,"e2":4312209,"p2":39,"w2":0,"d2":0,"l2":1},{"gw":12,"e1":2345898,"p1":59,"w1":1,"d1":0,"l1":0,"e2":1189302,"p2":38,"w2":0,"d2":0,"l2":1},{"gw":12,"e1":1439546,"p1":62,"w1":0,"d1":0,"l1":1,"e2":1681477,"p2":65,"w2":1,"d2":0,"l2":0},{"gw":12,"e1":4341982,"p1":46,"w1":1,"d1":0,"l1":0,"e2":4291449,"p2":34,"w2":0,"d2":0,"l2":1},{"gw":12,"e1":531923,"p1":49,"w1":0,"d1":0,"l1":1,"e2":7689777,"p2":52,"w2":1,"d2":0,"l2":0},{"gw":12,"e1":1825897,"p1":40,"w1":0,"d1":0,"l1":1,"e2":7519057,"p2":57,"w2":1,"d2":0,"l2":0},{"gw":13,"e1":7689777,"p1":40,"w1":1,"d1":0,"l1":0,"e2":2963978,"p2":23,"w2":0,"d2":0,"l2":1},{"gw":13,"e1":4291449,"p1":32,"w1":0,"d1":0,"l1":1,"e2":7519057,"p2":65,"w2":1,"d2":0,"l2":0},{"gw":13,"e1":1681477,"p1":73,"w1":1,"d1":0,"l1":0,"e2":1825897,"p2":34,"w2":0,"d2":0,"l2":1},{"gw":13,"e1":1189302,"p1":38,"w1":0,"d1":0,"l1":1,"e2":531923,"p2":41,"w2":1,"d2":0,"l2":0},{"gw":13,"e1":4312209,"p1":44,"w1":1,"d1":0,"l1":0,"e2":4341982,"p2":30,"w2":0,"d2":0,"l2":1},{"gw":13,"e1":780167,"p1":51,"w1":1,"d1":0,"l1":0,"e2":1439546,"p2":38,"w2":0,"d2":0,"l2":1},{"gw":13,"e1":1389473,"p1":56,"w1":0,"d1":1,"l1":0,"e2":2345898,"p2":56,"w2":0,"d2":1,"l2":0},{"gw":13,"e1":4528474,"p1":51,"w1":1,"d1":0,"l1":0,"e2":7441005,"p2":46,"w2":0,"d2":0,"l2":1},{"gw":14,"e1":2963978,"p1":40,"w1":0,"d1":0,"l1":1,"e2":4528474,"p2":66,"w2":1,"d2":0,"l2":0},{"gw":14,"e1":7441005,"p1":63,"w1":1,"d1":0,"l1":0,"e2":1389473,"p2":41,"w2":0,"d2":0,"l2":1},{"gw":14,"e1":2345898,"p1":45,"w1":0,"d1":1,"l1":0,"e2":780167,"p2":45,"w2":0,"d2":1,"l2":0},{"gw":14,"e1":1439546,"p1":56,"w1":1,"d1":0,"l1":0,"e2":4312209,"p2":33,"w2":0,"d2":0,"l2":1},{"gw":14,"e1":4341982,"p1":79,"w1":1,"d1":0,"l1":0,"e2":1189302,"p2":75,"w2":0,"d2":0,"l2":1},{"gw":14,"e1":531923,"p1":46,"w1":0,"d1":0,"l1":1,"e2":1681477,"p2":65,"w2":1,"d2":0,"l2":0},{"gw":14,"e1":1825897,"p1":38,"w1":1,"d1":0,"l1":0,"e2":4291449,"p2":37,"w2":0,"d2":0,"l2":1},{"gw":14,"e1":7519057,"p1":44,"w1":1,"d1":0,"l1":0,"e2":7689777,"p2":41,"w2":0,"d2":0,"l2":1},{"gw":15,"e1":7441005,"p1":54,"w1":1,"d1":0,"l1":0,"e2":2963978,"p2":44,"w2":0,"d2":0,"l2":1},{"gw":15,"e1":2345898,"p1":59,"w1":0,"d1":0,"l1":1,"e2":4528474,"p2":61,"w2":1,"d2":0,"l2":0},{"gw":15,"e1":1439546,"p1":69,"w1":1,"d1":0,"l1":0,"e2":1389473,"p2":52,"w2":0,"d2":0,"l2":1},{"gw":15,"e1":4341982,"p1":80,"w1":1,"d1":0,"l1":0,"e2":780167,"p2":76,"w2":0,"d2":0,"l2":1},{"gw":15,"e1":531923,"p1":51,"w1":1,"d1":0,"l1":0,"e2":4312209,"p2":45,"w2":0,"d2":0,"l2":1},{"gw":15,"e1":1825897,"p1":103,"w1":1,"d1":0,"l1":0,"e2":1189302,"p2":78,"w2":0,"d2":0,"l2":1},{"gw":15,"e1":7519057,"p1":61,"w1":1,"d1":0,"l1":0,"e2":1681477,"p2":57,"w2":0,"d2":0,"l2":1},{"gw":15,"e1":7689777,"p1":47,"w1":0,"d1":0,"l1":1,"e2":4291449,"p2":90,"w2":1,"d2":0,"l2":0},{"gw":16,"e1":2345898,"p1":72,"w1":0,"d1":0,"l1":0,"e2":2963978,"p2":46,"w2":0,"d2":0,"l2":0},{"gw":16,"e1":1439546,"p1":36,"w1":0,"d1":0,"l1":0,"e2":7441005,"p2":34,"w2":0,"d2":0,"l2":0},{"gw":16,"e1":4341982,"p1":41,"w1":0,"d1":0,"l1":0,"e2":4528474,"p2":58,"w2":0,"d2":0,"l2":0},{"gw":16,"e1":531923,"p1":47,"w1":0,"d1":0,"l1":0,"e2":1389473,"p2":68,"w2":0,"d2":0,"l2":0},{"gw":16,"e1":1825897,"p1":34,"w1":0,"d1":0,"l1":0,"e2":780167,"p2":54,"w2":0,"d2":0,"l2":0},{"gw":16,"e1":7519057,"p1":83,"w1":0,"d1":0,"l1":0,"e2":4312209,"p2":37,"w2":0,"d2":0,"l2":0},{"gw":16,"e1":7689777,"p1":61,"w1":0,"d1":0,"l1":0,"e2":1189302,"p2":66,"w2":0,"d2":0,"l2":0},{"gw":16,"e1":4291449,"p1":40,"w1":0,"d1":0,"l1":0,"e2":1681477,"p2":65,"w2":0,"d2":0,"l2":0}],"histories":{"4341982":{"gws":[{"gw":1,"pts":50,"cost":0,"bench":7,"or":4383525},{"gw":2,"pts":104,"cost":0,"bench":25,"or":1568336},{"gw":3,"pts":57,"cost":0,"bench":8,"or":1240844},{"gw":4,"pts":85,"cost":0,"bench":2,"or":909264},{"gw":5,"pts":45,"cost":0,"bench":23,"or":1162645},{"gw":6,"pts":67,"cost":0,"bench":17,"or":1156782},{"gw":7,"pts":63,"cost":0,"bench":7,"or":1369903},{"gw":8,"pts":61,"cost":0,"bench":3,"or":824592},{"gw":9,"pts":61,"cost":0,"bench":2,"or":697889},{"gw":10,"pts":76,"cost":0,"bench":9,"or":435323},{"gw":11,"pts":31,"cost":0,"bench":4,"or":550048},{"gw":12,"pts":46,"cost":0,"bench":5,"or":688244},{"gw":13,"pts":34,"cost":4,"bench":10,"or":1179612},{"gw":14,"pts":79,"cost":0,"bench":13,"or":504300},{"gw":15,"pts":80,"cost":0,"bench":0,"or":310341},{"gw":16,"pts":41,"cost":0,"bench":6,"or":464477}],"chips":[{"gw":3,"name":"3xc"},{"gw":4,"name":"wildcard"},{"gw":15,"name":"bboost"},{"gw":16,"name":"freehit"}]},"1825897":{"gws":[{"gw":1,"pts":55,"cost":0,"bench":2,"or":2935782},{"gw":2,"pts":84,"cost":0,"bench":8,"or":3421950},{"gw":3,"pts":53,"cost":0,"bench":10,"or":3299514},{"gw":4,"pts":93,"cost":0,"bench":10,"or":1569102},{"gw":5,"pts":55,"cost":0,"bench":10,"or":1228331},{"gw":6,"pts":50,"cost":0,"bench":15,"or":2195350},{"gw":7,"pts":65,"cost":4,"bench":0,"or":2455422},{"gw":8,"pts":58,"cost":0,"bench":12,"or":1811876},{"gw":9,"pts":54,"cost":0,"bench":22,"or":1761928},{"gw":10,"pts":75,"cost":0,"bench":7,"or":1238450},{"gw":11,"pts":40,"cost":0,"bench":15,"or":1123622},{"gw":12,"pts":40,"cost":0,"bench":13,"or":1488592},{"gw":13,"pts":34,"cost":0,"bench":9,"or":1989878},{"gw":14,"pts":38,"cost":0,"bench":13,"or":2390596},{"gw":15,"pts":103,"cost":0,"bench":3,"or":1055256},{"gw":16,"pts":34,"cost":0,"bench":14,"or":1475866}],"chips":[{"gw":3,"name":"wildcard"},{"gw":4,"name":"3xc"},{"gw":7,"name":"bboost"}]},"4528474":{"gws":[{"gw":1,"pts":54,"cost":0,"bench":1,"or":3208418},{"gw":2,"pts":92,"cost":0,"bench":13,"or":2511239},{"gw":3,"pts":39,"cost":0,"bench":16,"or":4210914},{"gw":4,"pts":52,"cost":0,"bench":2,"or":5928244},{"gw":5,"pts":58,"cost":0,"bench":17,"or":4937250},{"gw":6,"pts":82,"cost":0,"bench":10,"or":3092019},{"gw":7,"pts":53,"cost":0,"bench":0,"or":3745932},{"gw":8,"pts":31,"cost":0,"bench":2,"or":4736662},{"gw":9,"pts":59,"cost":0,"bench":16,"or":4041693},{"gw":10,"pts":54,"cost":0,"bench":2,"or":4172750},{"gw":11,"pts":26,"cost":0,"bench":14,"or":4692526},{"gw":12,"pts":63,"cost":0,"bench":8,"or":3894934},{"gw":13,"pts":51,"cost":0,"bench":2,"or":3638516},{"gw":14,"pts":66,"cost":0,"bench":3,"or":2804461},{"gw":15,"pts":61,"cost":0,"bench":9,"or":2816112},{"gw":16,"pts":58,"cost":0,"bench":0,"or":2360961}],"chips":[{"gw":5,"name":"wildcard"},{"gw":11,"name":"3xc"},{"gw":16,"name":"bboost"}]},"1681477":{"gws":[{"gw":1,"pts":62,"cost":0,"bench":0,"or":1436683},{"gw":2,"pts":76,"cost":0,"bench":12,"or":3482015},{"gw":3,"pts":51,"cost":0,"bench":7,"or":3687341},{"gw":4,"pts":68,"cost":0,"bench":12,"or":4010916},{"gw":5,"pts":32,"cost":0,"bench":13,"or":5480743},{"gw":6,"pts":71,"cost":0,"bench":4,"or":4398394},{"gw":7,"pts":64,"cost":0,"bench":6,"or":4159904},{"gw":8,"pts":59,"cost":0,"bench":16,"or":3313350},{"gw":9,"pts":59,"cost":4,"bench":30,"or":3017762},{"gw":10,"pts":58,"cost":0,"bench":9,"or":3034070},{"gw":11,"pts":39,"cost":0,"bench":12,"or":2881683},{"gw":12,"pts":69,"cost":4,"bench":14,"or":2183108},{"gw":13,"pts":73,"cost":0,"bench":13,"or":1273514},{"gw":14,"pts":65,"cost":0,"bench":8,"or":837809},{"gw":15,"pts":57,"cost":0,"bench":4,"or":1010002},{"gw":16,"pts":65,"cost":0,"bench":23,"or":716034}],"chips":[{"gw":1,"name":"bboost"},{"gw":2,"name":"wildcard"},{"gw":3,"name":"3xc"}]},"7441005":{"gws":[{"gw":1,"pts":41,"cost":0,"bench":0,"or":6875541},{"gw":2,"pts":101,"cost":0,"bench":0,"or":2944993},{"gw":3,"pts":42,"cost":0,"bench":1,"or":4306482},{"gw":4,"pts":112,"cost":0,"bench":0,"or":903369},{"gw":5,"pts":55,"cost":0,"bench":0,"or":681210},{"gw":6,"pts":37,"cost":0,"bench":0,"or":2303406},{"gw":7,"pts":61,"cost":0,"bench":3,"or":2537012},{"gw":8,"pts":34,"cost":0,"bench":0,"or":3285554},{"gw":9,"pts":51,"cost":0,"bench":0,"or":3207866},{"gw":10,"pts":66,"cost":0,"bench":0,"or":2804052},{"gw":11,"pts":37,"cost":0,"bench":0,"or":2753435},{"gw":12,"pts":44,"cost":0,"bench":0,"or":2997945},{"gw":13,"pts":46,"cost":0,"bench":8,"or":3022112},{"gw":14,"pts":63,"cost":0,"bench":0,"or":2362109},{"gw":15,"pts":54,"cost":0,"bench":0,"or":2680480},{"gw":16,"pts":34,"cost":0,"bench":4,"or":3124206}],"chips":[{"gw":4,"name":"freehit"},{"gw":7,"name":"wildcard"}]},"531923":{"gws":[{"gw":1,"pts":45,"cost":0,"bench":16,"or":5859109},{"gw":2,"pts":113,"cost":0,"bench":19,"or":1213143},{"gw":3,"pts":51,"cost":0,"bench":19,"or":1427529},{"gw":4,"pts":91,"cost":0,"bench":7,"or":731330},{"gw":5,"pts":68,"cost":0,"bench":23,"or":227312},{"gw":6,"pts":48,"cost":0,"bench":24,"or":826456},{"gw":7,"pts":56,"cost":0,"bench":17,"or":1331137},{"gw":8,"pts":38,"cost":0,"bench":4,"or":1748969},{"gw":9,"pts":68,"cost":0,"bench":1,"or":1149183},{"gw":10,"pts":66,"cost":0,"bench":11,"or":1038746},{"gw":11,"pts":29,"cost":4,"bench":21,"or":1430605},{"gw":12,"pts":49,"cost":0,"bench":13,"or":1481018},{"gw":13,"pts":45,"cost":4,"bench":11,"or":1739910},{"gw":14,"pts":46,"cost":0,"bench":23,"or":1809070},{"gw":15,"pts":51,"cost":0,"bench":15,"or":2231652},{"gw":16,"pts":47,"cost":0,"bench":3,"or":2221282}],"chips":[{"gw":7,"name":"wildcard"}]},"7519057":{"gws":[{"gw":1,"pts":58,"cost":0,"bench":23,"or":2201654},{"gw":2,"pts":104,"cost":0,"bench":20,"or":912695},{"gw":3,"pts":61,"cost":0,"bench":12,"or":502527},{"gw":4,"pts":98,"cost":0,"bench":12,"or":153698},{"gw":5,"pts":54,"cost":0,"bench":2,"or":124040},{"gw":6,"pts":73,"cost":0,"bench":17,"or":114773},{"gw":7,"pts":77,"cost":0,"bench":8,"or":83165},{"gw":8,"pts":64,"cost":0,"bench":11,"or":23967},{"gw":9,"pts":54,"cost":0,"bench":10,"or":50423},{"gw":10,"pts":65,"cost":0,"bench":3,"or":58027},{"gw":11,"pts":44,"cost":0,"bench":10,"or":37878},{"gw":12,"pts":57,"cost":0,"bench":9,"or":34073},{"gw":13,"pts":65,"cost":0,"bench":17,"or":13298},{"gw":14,"pts":44,"cost":0,"bench":9,"or":29158},{"gw":15,"pts":61,"cost":0,"bench":9,"or":42872},{"gw":16,"pts":83,"cost":0,"bench":0,"or":9506}],"chips":[{"gw":7,"name":"3xc"},{"gw":16,"name":"bboost"}]},"780167":{"gws":[{"gw":1,"pts":51,"cost":0,"bench":11,"or":4087187},{"gw":2,"pts":113,"cost":0,"bench":17,"or":783760},{"gw":3,"pts":60,"cost":0,"bench":20,"or":463077},{"gw":4,"pts":110,"cost":0,"bench":0,"or":43039},{"gw":5,"pts":44,"cost":0,"bench":10,"or":94288},{"gw":6,"pts":73,"cost":0,"bench":7,"or":89981},{"gw":7,"pts":69,"cost":0,"bench":0,"or":114728},{"gw":8,"pts":39,"cost":0,"bench":4,"or":213407},{"gw":9,"pts":69,"cost":0,"bench":8,"or":130809},{"gw":10,"pts":64,"cost":0,"bench":3,"or":147450},{"gw":11,"pts":35,"cost":0,"bench":6,"or":167524},{"gw":12,"pts":50,"cost":0,"bench":3,"or":206415},{"gw":13,"pts":51,"cost":0,"bench":11,"or":197813},{"gw":14,"pts":45,"cost":0,"bench":6,"or":264567},{"gw":15,"pts":76,"cost":0,"bench":3,"or":178253},{"gw":16,"pts":54,"cost":0,"bench":9,"or":188194}],"chips":[{"gw":3,"name":"3xc"},{"gw":4,"name":"bboost"},{"gw":6,"name":"wildcard"}]},"7689777":{"gws":[{"gw":1,"pts":77,"cost":0,"bench":9,"or":170961},{"gw":2,"pts":100,"cost":0,"bench":26,"or":255722},{"gw":3,"pts":44,"cost":0,"bench":20,"or":590270},{"gw":4,"pts":97,"cost":0,"bench":9,"or":201684},{"gw":5,"pts":60,"cost":0,"bench":2,"or":92417},{"gw":6,"pts":61,"cost":0,"bench":6,"or":220241},{"gw":7,"pts":57,"cost":0,"bench":2,"or":488025},{"gw":8,"pts":55,"cost":0,"bench":9,"or":337752},{"gw":9,"pts":55,"cost":0,"bench":20,"or":417094},{"gw":10,"pts":45,"cost":0,"bench":18,"or":846278},{"gw":11,"pts":32,"cost":0,"bench":11,"or":974067},{"gw":12,"pts":52,"cost":0,"bench":8,"or":951907},{"gw":13,"pts":40,"cost":0,"bench":3,"or":1193500},{"gw":14,"pts":41,"cost":0,"bench":14,"or":1417616},{"gw":15,"pts":47,"cost":0,"bench":10,"or":1974395},{"gw":16,"pts":61,"cost":0,"bench":13,"or":1555847}],"chips":[]},"1439546":{"gws":[{"gw":1,"pts":67,"cost":0,"bench":8,"or":787025},{"gw":2,"pts":61,"cost":0,"bench":4,"or":4961780},{"gw":3,"pts":37,"cost":0,"bench":7,"or":6624071},{"gw":4,"pts":81,"cost":0,"bench":2,"or":5068392},{"gw":5,"pts":49,"cost":0,"bench":13,"or":4925389},{"gw":6,"pts":67,"cost":12,"bench":2,"or":5194807},{"gw":7,"pts":58,"cost":0,"bench":2,"or":5238765},{"gw":8,"pts":35,"cost":8,"bench":5,"or":6377247},{"gw":9,"pts":55,"cost":0,"bench":4,"or":5812490},{"gw":10,"pts":54,"cost":0,"bench":8,"or":5786739},{"gw":11,"pts":36,"cost":0,"bench":5,"or":5747329},{"gw":12,"pts":62,"cost":0,"bench":0,"or":4961628},{"gw":13,"pts":38,"cost":0,"bench":0,"or":5262251},{"gw":14,"pts":56,"cost":0,"bench":4,"or":4872764},{"gw":15,"pts":69,"cost":0,"bench":6,"or":4380741},{"gw":16,"pts":36,"cost":0,"bench":16,"or":4596404}],"chips":[{"gw":3,"name":"wildcard"}]},"2963978":{"gws":[{"gw":1,"pts":64,"cost":0,"bench":4,"or":1142767},{"gw":2,"pts":96,"cost":0,"bench":9,"or":1107832},{"gw":3,"pts":68,"cost":0,"bench":7,"or":343858},{"gw":4,"pts":55,"cost":0,"bench":12,"or":1733423},{"gw":5,"pts":42,"cost":0,"bench":5,"or":2274730},{"gw":6,"pts":54,"cost":0,"bench":8,"or":2958093},{"gw":7,"pts":44,"cost":0,"bench":4,"or":4226564},{"gw":8,"pts":44,"cost":0,"bench":8,"or":4352431},{"gw":9,"pts":55,"cost":0,"bench":10,"or":3924391},{"gw":10,"pts":43,"cost":0,"bench":13,"or":4656739},{"gw":11,"pts":65,"cost":0,"bench":0,"or":3120987},{"gw":12,"pts":53,"cost":0,"bench":6,"or":2926482},{"gw":13,"pts":23,"cost":0,"bench":4,"or":4028829},{"gw":14,"pts":40,"cost":0,"bench":9,"or":4398820},{"gw":15,"pts":44,"cost":0,"bench":11,"or":5043627},{"gw":16,"pts":46,"cost":0,"bench":9,"or":4800708}],"chips":[{"gw":6,"name":"wildcard"},{"gw":11,"name":"bboost"}]},"4312209":{"gws":[{"gw":1,"pts":65,"cost":0,"bench":0,"or":1011629},{"gw":2,"pts":64,"cost":0,"bench":3,"or":4745016},{"gw":3,"pts":66,"cost":0,"bench":9,"or":2886988},{"gw":4,"pts":76,"cost":0,"bench":13,"or":2665836},{"gw":5,"pts":40,"cost":0,"bench":14,"or":3440315},{"gw":6,"pts":77,"cost":0,"bench":17,"or":2309988},{"gw":7,"pts":81,"cost":4,"bench":11,"or":1673154},{"gw":8,"pts":48,"cost":0,"bench":4,"or":1591721},{"gw":9,"pts":59,"cost":4,"bench":23,"or":1548235},{"gw":10,"pts":58,"cost":0,"bench":9,"or":1664619},{"gw":11,"pts":29,"cost":0,"bench":4,"or":1971561},{"gw":12,"pts":43,"cost":4,"bench":5,"or":2440480},{"gw":13,"pts":44,"cost":0,"bench":10,"or":2572042},{"gw":14,"pts":37,"cost":4,"bench":22,"or":3229551},{"gw":15,"pts":49,"cost":4,"bench":4,"or":3915423},{"gw":16,"pts":37,"cost":0,"bench":22,"or":4140938}],"chips":[{"gw":1,"name":"bboost"},{"gw":2,"name":"wildcard"},{"gw":3,"name":"freehit"},{"gw":7,"name":"3xc"}]},"4291449":{"gws":[{"gw":1,"pts":56,"cost":0,"bench":11,"or":2677591},{"gw":2,"pts":80,"cost":0,"bench":6,"or":3757988},{"gw":3,"pts":70,"cost":0,"bench":5,"or":1706389},{"gw":4,"pts":63,"cost":0,"bench":10,"or":2893386},{"gw":5,"pts":52,"cost":0,"bench":14,"or":2598730},{"gw":6,"pts":62,"cost":0,"bench":6,"or":2689559},{"gw":7,"pts":44,"cost":0,"bench":17,"or":3973625},{"gw":8,"pts":48,"cost":0,"bench":0,"or":3842033},{"gw":9,"pts":46,"cost":0,"bench":3,"or":3993318},{"gw":10,"pts":54,"cost":0,"bench":4,"or":4125782},{"gw":11,"pts":27,"cost":0,"bench":12,"or":4593097},{"gw":12,"pts":34,"cost":0,"bench":10,"or":5252210},{"gw":13,"pts":32,"cost":0,"bench":14,"or":5814055},{"gw":14,"pts":37,"cost":0,"bench":11,"or":6289141},{"gw":15,"pts":90,"cost":0,"bench":7,"or":4831165},{"gw":16,"pts":40,"cost":0,"bench":0,"or":4843102}],"chips":[{"gw":3,"name":"3xc"},{"gw":16,"name":"bboost"}]},"1389473":{"gws":[{"gw":1,"pts":63,"cost":0,"bench":8,"or":1282717},{"gw":2,"pts":128,"cost":0,"bench":0,"or":44265},{"gw":3,"pts":50,"cost":0,"bench":19,"or":82781},{"gw":4,"pts":82,"cost":0,"bench":11,"or":131928},{"gw":5,"pts":60,"cost":0,"bench":17,"or":57702},{"gw":6,"pts":66,"cost":0,"bench":17,"or":108129},{"gw":7,"pts":57,"cost":0,"bench":6,"or":291597},{"gw":8,"pts":38,"cost":0,"bench":5,"or":486686},{"gw":9,"pts":48,"cost":0,"bench":17,"or":718654},{"gw":10,"pts":80,"cost":4,"bench":12,"or":457780},{"gw":11,"pts":22,"cost":0,"bench":17,"or":786045},{"gw":12,"pts":50,"cost":0,"bench":26,"or":828954},{"gw":13,"pts":56,"cost":0,"bench":6,"or":672485},{"gw":14,"pts":41,"cost":0,"bench":19,"or":853110},{"gw":15,"pts":52,"cost":0,"bench":21,"or":1159252},{"gw":16,"pts":68,"cost":0,"bench":5,"or":771552}],"chips":[{"gw":2,"name":"bboost"},{"gw":3,"name":"3xc"},{"gw":4,"name":"wildcard"},{"gw":9,"name":"freehit"}]},"2345898":{"gws":[{"gw":1,"pts":53,"cost":0,"bench":0,"or":3482299},{"gw":2,"pts":70,"cost":0,"bench":4,"or":5574442},{"gw":3,"pts":52,"cost":0,"bench":3,"or":5514853},{"gw":4,"pts":62,"cost":4,"bench":9,"or":6293606},{"gw":5,"pts":61,"cost":0,"bench":6,"or":5069586},{"gw":6,"pts":45,"cost":0,"bench":1,"or":5975519},{"gw":7,"pts":58,"cost":0,"bench":3,"or":5919514},{"gw":8,"pts":26,"cost":0,"bench":1,"or":7010944},{"gw":9,"pts":52,"cost":0,"bench":1,"or":6603466},{"gw":10,"pts":48,"cost":0,"bench":1,"or":6787509},{"gw":11,"pts":38,"cost":0,"bench":3,"or":6657888},{"gw":12,"pts":59,"cost":0,"bench":3,"or":6016204},{"gw":13,"pts":56,"cost":0,"bench":4,"or":5447112},{"gw":14,"pts":45,"cost":0,"bench":10,"or":5577387},{"gw":15,"pts":59,"cost":0,"bench":19,"or":5468965},{"gw":16,"pts":72,"cost":0,"bench":0,"or":4169603}],"chips":[{"gw":4,"name":"3xc"},{"gw":7,"name":"wildcard"},{"gw":12,"name":"freehit"},{"gw":16,"name":"bboost"}]},"1189302":{"gws":[{"gw":1,"pts":44,"cost":0,"bench":3,"or":6124832},{"gw":2,"pts":72,"cost":0,"bench":0,"or":6465194},{"gw":3,"pts":61,"cost":0,"bench":1,"or":5267498},{"gw":4,"pts":44,"cost":0,"bench":1,"or":7196297},{"gw":5,"pts":37,"cost":0,"bench":20,"or":7766245},{"gw":6,"pts":41,"cost":0,"bench":7,"or":8246844},{"gw":7,"pts":80,"cost":0,"bench":4,"or":6957391},{"gw":8,"pts":71,"cost":0,"bench":3,"or":5429393},{"gw":9,"pts":63,"cost":0,"bench":5,"or":4438442},{"gw":10,"pts":37,"cost":0,"bench":6,"or":5445099},{"gw":11,"pts":28,"cost":0,"bench":16,"or":5824249},{"gw":12,"pts":38,"cost":0,"bench":18,"or":6185972},{"gw":13,"pts":38,"cost":0,"bench":6,"or":6399158},{"gw":14,"pts":75,"cost":0,"bench":11,"or":5196856},{"gw":15,"pts":78,"cost":0,"bench":19,"or":4287494},{"gw":16,"pts":66,"cost":0,"bench":2,"or":3325024}],"chips":[{"gw":5,"name":"wildcard"},{"gw":7,"name":"3xc"}]}}}</script>
+  <script id="fpl-data" type="application/json">{"fetched_at":"2026-12-20T03:24:05.943363+00:00","league_id":263830,"highlight_manager_id":2963978,"league_name":"EFL Championship","events":[{"id":1,"name":"Gameweek 1","deadline_time":"2026-08-21T17:30:00Z","finished":true,"data_checked":true,"is_current":false,"average_entry_score":50,"highest_score":131},{"id":2,"name":"Gameweek 2","deadline_time":"2026-08-28T17:30:00Z","finished":true,"data_checked":true,"is_current":false,"average_entry_score":81,"highest_score":161},{"id":3,"name":"Gameweek 3","deadline_time":"2026-09-04T17:30:00Z","finished":true,"data_checked":true,"is_current":false,"average_entry_score":51,"highest_score":119},{"id":4,"name":"Gameweek 4","deadline_time":"2026-09-12T12:30:00Z","finished":true,"data_checked":true,"is_current":false,"average_entry_score":69,"highest_score":151},{"id":5,"name":"Gameweek 5","deadline_time":"2026-09-18T17:30:00Z","finished":true,"data_checked":true,"is_current":false,"average_entry_score":48,"highest_score":126},{"id":6,"name":"Gameweek 6","deadline_time":"2026-10-10T10:00:00Z","finished":true,"data_checked":true,"is_current":false,"average_entry_score":58,"highest_score":131},{"id":7,"name":"Gameweek 7","deadline_time":"2026-10-17T10:00:00Z","finished":true,"data_checked":true,"is_current":false,"average_entry_score":59,"highest_score":122},{"id":8,"name":"Gameweek 8","deadline_time":"2026-10-23T17:30:00Z","finished":true,"data_checked":true,"is_current":false,"average_entry_score":45,"highest_score":120},{"id":9,"name":"Gameweek 9","deadline_time":"2026-10-31T11:00:00Z","finished":true,"data_checked":true,"is_current":false,"average_entry_score":47,"highest_score":122},{"id":10,"name":"Gameweek 10","deadline_time":"2026-11-06T18:30:00Z","finished":true,"data_checked":true,"is_current":false,"average_entry_score":55,"highest_score":139},{"id":11,"name":"Gameweek 11","deadline_time":"2026-11-21T11:00:00Z","finished":true,"data_checked":true,"is_current":false,"average_entry_score":35,"highest_score":106},{"id":12,"name":"Gameweek 12","deadline_time":"2026-11-27T18:30:00Z","finished":true,"data_checked":true,"is_current":false,"average_entry_score":46,"highest_score":115},{"id":13,"name":"Gameweek 13","deadline_time":"2026-12-01T18:30:00Z","finished":true,"data_checked":true,"is_current":false,"average_entry_score":43,"highest_score":111},{"id":14,"name":"Gameweek 14","deadline_time":"2026-12-05T11:00:00Z","finished":true,"data_checked":true,"is_current":false,"average_entry_score":48,"highest_score":122},{"id":15,"name":"Gameweek 15","deadline_time":"2026-12-12T13:30:00Z","finished":true,"data_checked":true,"is_current":false,"average_entry_score":55,"highest_score":145},{"id":16,"name":"Gameweek 16","deadline_time":"2026-12-19T11:00:00Z","finished":false,"data_checked":false,"is_current":true,"average_entry_score":38,"highest_score":112}],"standings":[{"entry":4341982,"team":"Park Jay-Sung","manager":"Sean Parker","rank":1,"last_rank":1,"total":30,"played":15,"w":10,"d":0,"l":5,"pf":935},{"entry":1825897,"team":"Vini Maybe?????","manager":"Erik Eklof","rank":2,"last_rank":2,"total":30,"played":15,"w":10,"d":0,"l":5,"pf":893},{"entry":4528474,"team":"saka potatoes","manager":"Jan Riordan","rank":3,"last_rank":3,"total":30,"played":15,"w":10,"d":0,"l":5,"pf":841},{"entry":1681477,"team":"The Bulldog!","manager":"Sam Wellman","rank":4,"last_rank":4,"total":27,"played":15,"w":9,"d":0,"l":6,"pf":895},{"entry":7441005,"team":"Da Toffees","manager":"Sam Ferris","rank":5,"last_rank":5,"total":27,"played":15,"w":9,"d":0,"l":6,"pf":844},{"entry":531923,"team":"Lord of the Ings","manager":"Angus Roby","rank":6,"last_rank":6,"total":25,"played":15,"w":8,"d":1,"l":6,"pf":856},{"entry":7519057,"team":"Cardiff-ornication","manager":"Ben Warrilow-McCarthy","rank":7,"last_rank":7,"total":24,"played":15,"w":8,"d":0,"l":7,"pf":979},{"entry":780167,"team":"The Will of D. Ligt","manager":"Matt Hamdorf","rank":8,"last_rank":8,"total":23,"played":15,"w":7,"d":2,"l":6,"pf":949},{"entry":7689777,"team":"Change Name","manager":"Trent West","rank":9,"last_rank":9,"total":21,"played":15,"w":7,"d":0,"l":8,"pf":863},{"entry":1439546,"team":"Gramazio's Gunners","manager":"Alessandro Gramazio","rank":10,"last_rank":10,"total":21,"played":15,"w":7,"d":0,"l":8,"pf":805},{"entry":2963978,"team":"J","manager":"Jason Lange","rank":11,"last_rank":11,"total":21,"played":15,"w":7,"d":0,"l":8,"pf":790},{"entry":4312209,"team":"Pique Blinders H2H","manager":"Ryan Griffiths","rank":12,"last_rank":12,"total":18,"played":15,"w":6,"d":0,"l":9,"pf":816},{"entry":4291449,"team":"jellied eel jack","manager":"Darren Riordan","rank":13,"last_rank":13,"total":18,"played":15,"w":6,"d":0,"l":9,"pf":795},{"entry":1389473,"team":"Bowen Arrow","manager":"Dan Riordan","rank":14,"last_rank":14,"total":16,"played":15,"w":5,"d":1,"l":9,"pf":889},{"entry":2345898,"team":"The Snifferdogs","manager":"Riley Gosling","rank":15,"last_rank":15,"total":14,"played":15,"w":4,"d":2,"l":9,"pf":780},{"entry":1189302,"team":"The Swarm United","manager":"jurgen joarder","rank":16,"last_rank":16,"total":12,"played":15,"w":4,"d":0,"l":11,"pf":807}],"matches":[{"gw":1,"e1":2345898,"p1":53,"w1":0,"d1":0,"l1":1,"e2":2963978,"p2":64,"w2":1,"d2":0,"l2":0},{"gw":1,"e1":1439546,"p1":67,"w1":1,"d1":0,"l1":0,"e2":7441005,"p2":41,"w2":0,"d2":0,"l2":1},{"gw":1,"e1":4341982,"p1":50,"w1":0,"d1":0,"l1":1,"e2":4528474,"p2":54,"w2":1,"d2":0,"l2":0},{"gw":1,"e1":531923,"p1":45,"w1":0,"d1":0,"l1":1,"e2":1389473,"p2":63,"w2":1,"d2":0,"l2":0},{"gw":1,"e1":1825897,"p1":55,"w1":1,"d1":0,"l1":0,"e2":780167,"p2":51,"w2":0,"d2":0,"l2":1},{"gw":1,"e1":7519057,"p1":58,"w1":0,"d1":0,"l1":1,"e2":4312209,"p2":65,"w2":1,"d2":0,"l2":0},{"gw":1,"e1":7689777,"p1":77,"w1":1,"d1":0,"l1":0,"e2":1189302,"p2":44,"w2":0,"d2":0,"l2":1},{"gw":1,"e1":4291449,"p1":56,"w1":0,"d1":0,"l1":1,"e2":1681477,"p2":62,"w2":1,"d2":0,"l2":0},{"gw":2,"e1":2963978,"p1":96,"w1":1,"d1":0,"l1":0,"e2":4291449,"p2":80,"w2":0,"d2":0,"l2":1},{"gw":2,"e1":1681477,"p1":76,"w1":0,"d1":0,"l1":1,"e2":7689777,"p2":100,"w2":1,"d2":0,"l2":0},{"gw":2,"e1":1189302,"p1":72,"w1":0,"d1":0,"l1":1,"e2":7519057,"p2":104,"w2":1,"d2":0,"l2":0},{"gw":2,"e1":4312209,"p1":64,"w1":0,"d1":0,"l1":1,"e2":1825897,"p2":84,"w2":1,"d2":0,"l2":0},{"gw":2,"e1":780167,"p1":113,"w1":0,"d1":1,"l1":0,"e2":531923,"p2":113,"w2":0,"d2":1,"l2":0},{"gw":2,"e1":1389473,"p1":128,"w1":1,"d1":0,"l1":0,"e2":4341982,"p2":104,"w2":0,"d2":0,"l2":1},{"gw":2,"e1":4528474,"p1":92,"w1":1,"d1":0,"l1":0,"e2":1439546,"p2":61,"w2":0,"d2":0,"l2":1},{"gw":2,"e1":7441005,"p1":101,"w1":1,"d1":0,"l1":0,"e2":2345898,"p2":70,"w2":0,"d2":0,"l2":1},{"gw":3,"e1":1439546,"p1":37,"w1":0,"d1":0,"l1":1,"e2":2963978,"p2":68,"w2":1,"d2":0,"l2":0},{"gw":3,"e1":4341982,"p1":57,"w1":1,"d1":0,"l1":0,"e2":2345898,"p2":52,"w2":0,"d2":0,"l2":1},{"gw":3,"e1":531923,"p1":51,"w1":1,"d1":0,"l1":0,"e2":7441005,"p2":42,"w2":0,"d2":0,"l2":1},{"gw":3,"e1":1825897,"p1":53,"w1":1,"d1":0,"l1":0,"e2":4528474,"p2":39,"w2":0,"d2":0,"l2":1},{"gw":3,"e1":7519057,"p1":61,"w1":1,"d1":0,"l1":0,"e2":1389473,"p2":50,"w2":0,"d2":0,"l2":1},{"gw":3,"e1":7689777,"p1":44,"w1":0,"d1":0,"l1":1,"e2":780167,"p2":60,"w2":1,"d2":0,"l2":0},{"gw":3,"e1":4291449,"p1":70,"w1":1,"d1":0,"l1":0,"e2":4312209,"p2":66,"w2":0,"d2":0,"l2":1},{"gw":3,"e1":1681477,"p1":51,"w1":0,"d1":0,"l1":1,"e2":1189302,"p2":61,"w2":1,"d2":0,"l2":0},{"gw":4,"e1":2963978,"p1":55,"w1":0,"d1":0,"l1":1,"e2":1681477,"p2":68,"w2":1,"d2":0,"l2":0},{"gw":4,"e1":1189302,"p1":44,"w1":0,"d1":0,"l1":1,"e2":4291449,"p2":63,"w2":1,"d2":0,"l2":0},{"gw":4,"e1":4312209,"p1":76,"w1":0,"d1":0,"l1":1,"e2":7689777,"p2":97,"w2":1,"d2":0,"l2":0},{"gw":4,"e1":780167,"p1":110,"w1":1,"d1":0,"l1":0,"e2":7519057,"p2":98,"w2":0,"d2":0,"l2":1},{"gw":4,"e1":1389473,"p1":82,"w1":0,"d1":0,"l1":1,"e2":1825897,"p2":93,"w2":1,"d2":0,"l2":0},{"gw":4,"e1":4528474,"p1":52,"w1":0,"d1":0,"l1":1,"e2":531923,"p2":91,"w2":1,"d2":0,"l2":0},{"gw":4,"e1":7441005,"p1":112,"w1":1,"d1":0,"l1":0,"e2":4341982,"p2":85,"w2":0,"d2":0,"l2":1},{"gw":4,"e1":2345898,"p1":58,"w1":0,"d1":0,"l1":1,"e2":1439546,"p2":81,"w2":1,"d2":0,"l2":0},{"gw":5,"e1":4341982,"p1":45,"w1":1,"d1":0,"l1":0,"e2":2963978,"p2":42,"w2":0,"d2":0,"l2":1},{"gw":5,"e1":531923,"p1":68,"w1":1,"d1":0,"l1":0,"e2":1439546,"p2":49,"w2":0,"d2":0,"l2":1},{"gw":5,"e1":1825897,"p1":55,"w1":0,"d1":0,"l1":1,"e2":2345898,"p2":61,"w2":1,"d2":0,"l2":0},{"gw":5,"e1":7519057,"p1":54,"w1":0,"d1":0,"l1":1,"e2":7441005,"p2":55,"w2":1,"d2":0,"l2":0},{"gw":5,"e1":7689777,"p1":60,"w1":1,"d1":0,"l1":0,"e2":4528474,"p2":58,"w2":0,"d2":0,"l2":1},{"gw":5,"e1":4291449,"p1":52,"w1":0,"d1":0,"l1":1,"e2":1389473,"p2":60,"w2":1,"d2":0,"l2":0},{"gw":5,"e1":1681477,"p1":32,"w1":0,"d1":0,"l1":1,"e2":780167,"p2":44,"w2":1,"d2":0,"l2":0},{"gw":5,"e1":1189302,"p1":37,"w1":0,"d1":0,"l1":1,"e2":4312209,"p2":40,"w2":1,"d2":0,"l2":0},{"gw":6,"e1":2963978,"p1":54,"w1":1,"d1":0,"l1":0,"e2":1189302,"p2":41,"w2":0,"d2":0,"l2":1},{"gw":6,"e1":4312209,"p1":77,"w1":1,"d1":0,"l1":0,"e2":1681477,"p2":71,"w2":0,"d2":0,"l2":1},{"gw":6,"e1":780167,"p1":73,"w1":1,"d1":0,"l1":0,"e2":4291449,"p2":62,"w2":0,"d2":0,"l2":1},{"gw":6,"e1":1389473,"p1":66,"w1":1,"d1":0,"l1":0,"e2":7689777,"p2":61,"w2":0,"d2":0,"l2":1},{"gw":6,"e1":4528474,"p1":82,"w1":1,"d1":0,"l1":0,"e2":7519057,"p2":73,"w2":0,"d2":0,"l2":1},{"gw":6,"e1":7441005,"p1":37,"w1":0,"d1":0,"l1":1,"e2":1825897,"p2":50,"w2":1,"d2":0,"l2":0},{"gw":6,"e1":2345898,"p1":45,"w1":0,"d1":0,"l1":1,"e2":531923,"p2":48,"w2":1,"d2":0,"l2":0},{"gw":6,"e1":1439546,"p1":55,"w1":0,"d1":0,"l1":1,"e2":4341982,"p2":67,"w2":1,"d2":0,"l2":0},{"gw":7,"e1":531923,"p1":56,"w1":1,"d1":0,"l1":0,"e2":2963978,"p2":44,"w2":0,"d2":0,"l2":1},{"gw":7,"e1":1825897,"p1":61,"w1":0,"d1":0,"l1":1,"e2":4341982,"p2":63,"w2":1,"d2":0,"l2":0},{"gw":7,"e1":7519057,"p1":77,"w1":1,"d1":0,"l1":0,"e2":1439546,"p2":58,"w2":0,"d2":0,"l2":1},{"gw":7,"e1":7689777,"p1":57,"w1":0,"d1":0,"l1":1,"e2":2345898,"p2":58,"w2":1,"d2":0,"l2":0},{"gw":7,"e1":4291449,"p1":44,"w1":0,"d1":0,"l1":1,"e2":7441005,"p2":61,"w2":1,"d2":0,"l2":0},{"gw":7,"e1":1681477,"p1":64,"w1":1,"d1":0,"l1":0,"e2":4528474,"p2":53,"w2":0,"d2":0,"l2":1},{"gw":7,"e1":1189302,"p1":80,"w1":1,"d1":0,"l1":0,"e2":1389473,"p2":57,"w2":0,"d2":0,"l2":1},{"gw":7,"e1":4312209,"p1":77,"w1":1,"d1":0,"l1":0,"e2":780167,"p2":69,"w2":0,"d2":0,"l2":1},{"gw":8,"e1":2963978,"p1":44,"w1":0,"d1":0,"l1":1,"e2":4312209,"p2":48,"w2":1,"d2":0,"l2":0},{"gw":8,"e1":780167,"p1":39,"w1":0,"d1":0,"l1":1,"e2":1189302,"p2":71,"w2":1,"d2":0,"l2":0},{"gw":8,"e1":1389473,"p1":38,"w1":0,"d1":0,"l1":1,"e2":1681477,"p2":59,"w2":1,"d2":0,"l2":0},{"gw":8,"e1":4528474,"p1":31,"w1":0,"d1":0,"l1":1,"e2":4291449,"p2":48,"w2":1,"d2":0,"l2":0},{"gw":8,"e1":7441005,"p1":34,"w1":0,"d1":0,"l1":1,"e2":7689777,"p2":55,"w2":1,"d2":0,"l2":0},{"gw":8,"e1":2345898,"p1":26,"w1":0,"d1":0,"l1":1,"e2":7519057,"p2":64,"w2":1,"d2":0,"l2":0},{"gw":8,"e1":1439546,"p1":27,"w1":0,"d1":0,"l1":1,"e2":1825897,"p2":58,"w2":1,"d2":0,"l2":0},{"gw":8,"e1":4341982,"p1":61,"w1":1,"d1":0,"l1":0,"e2":531923,"p2":38,"w2":0,"d2":0,"l2":1},{"gw":9,"e1":1825897,"p1":54,"w1":0,"d1":0,"l1":1,"e2":2963978,"p2":55,"w2":1,"d2":0,"l2":0},{"gw":9,"e1":7519057,"p1":54,"w1":0,"d1":0,"l1":1,"e2":531923,"p2":68,"w2":1,"d2":0,"l2":0},{"gw":9,"e1":7689777,"p1":55,"w1":0,"d1":0,"l1":1,"e2":4341982,"p2":61,"w2":1,"d2":0,"l2":0},{"gw":9,"e1":4291449,"p1":46,"w1":0,"d1":0,"l1":1,"e2":1439546,"p2":55,"w2":1,"d2":0,"l2":0},{"gw":9,"e1":1681477,"p1":55,"w1":1,"d1":0,"l1":0,"e2":2345898,"p2":52,"w2":0,"d2":0,"l2":1},{"gw":9,"e1":1189302,"p1":63,"w1":1,"d1":0,"l1":0,"e2":7441005,"p2":51,"w2":0,"d2":0,"l2":1},{"gw":9,"e1":4312209,"p1":55,"w1":0,"d1":0,"l1":1,"e2":4528474,"p2":59,"w2":1,"d2":0,"l2":0},{"gw":9,"e1":780167,"p1":69,"w1":1,"d1":0,"l1":0,"e2":1389473,"p2":48,"w2":0,"d2":0,"l2":1},{"gw":10,"e1":2963978,"p1":43,"w1":0,"d1":0,"l1":1,"e2":780167,"p2":64,"w2":1,"d2":0,"l2":0},{"gw":10,"e1":1389473,"p1":76,"w1":1,"d1":0,"l1":0,"e2":4312209,"p2":58,"w2":0,"d2":0,"l2":1},{"gw":10,"e1":4528474,"p1":54,"w1":1,"d1":0,"l1":0,"e2":1189302,"p2":37,"w2":0,"d2":0,"l2":1},{"gw":10,"e1":7441005,"p1":66,"w1":1,"d1":0,"l1":0,"e2":1681477,"p2":58,"w2":0,"d2":0,"l2":1},{"gw":10,"e1":2345898,"p1":48,"w1":0,"d1":0,"l1":1,"e2":4291449,"p2":54,"w2":1,"d2":0,"l2":0},{"gw":10,"e1":1439546,"p1":54,"w1":1,"d1":0,"l1":0,"e2":7689777,"p2":45,"w2":0,"d2":0,"l2":1},{"gw":10,"e1":4341982,"p1":76,"w1":1,"d1":0,"l1":0,"e2":7519057,"p2":65,"w2":0,"d2":0,"l2":1},{"gw":10,"e1":531923,"p1":66,"w1":0,"d1":0,"l1":1,"e2":1825897,"p2":75,"w2":1,"d2":0,"l2":0},{"gw":11,"e1":7519057,"p1":44,"w1":0,"d1":0,"l1":1,"e2":2963978,"p2":65,"w2":1,"d2":0,"l2":0},{"gw":11,"e1":7689777,"p1":32,"w1":0,"d1":0,"l1":1,"e2":1825897,"p2":40,"w2":1,"d2":0,"l2":0},{"gw":11,"e1":4291449,"p1":27,"w1":1,"d1":0,"l1":0,"e2":531923,"p2":25,"w2":0,"d2":0,"l2":1},{"gw":11,"e1":1681477,"p1":39,"w1":1,"d1":0,"l1":0,"e2":4341982,"p2":31,"w2":0,"d2":0,"l2":1},{"gw":11,"e1":1189302,"p1":28,"w1":0,"d1":0,"l1":1,"e2":1439546,"p2":36,"w2":1,"d2":0,"l2":0},{"gw":11,"e1":4312209,"p1":29,"w1":0,"d1":0,"l1":1,"e2":2345898,"p2":38,"w2":1,"d2":0,"l2":0},{"gw":11,"e1":780167,"p1":35,"w1":0,"d1":0,"l1":1,"e2":7441005,"p2":37,"w2":1,"d2":0,"l2":0},{"gw":11,"e1":1389473,"p1":22,"w1":0,"d1":0,"l1":1,"e2":4528474,"p2":26,"w2":1,"d2":0,"l2":0},{"gw":12,"e1":2963978,"p1":53,"w1":1,"d1":0,"l1":0,"e2":1389473,"p2":50,"w2":0,"d2":0,"l2":1},{"gw":12,"e1":4528474,"p1":63,"w1":1,"d1":0,"l1":0,"e2":780167,"p2":50,"w2":0,"d2":0,"l2":1},{"gw":12,"e1":7441005,"p1":44,"w1":1,"d1":0,"l1":0,"e2":4312209,"p2":39,"w2":0,"d2":0,"l2":1},{"gw":12,"e1":2345898,"p1":59,"w1":1,"d1":0,"l1":0,"e2":1189302,"p2":38,"w2":0,"d2":0,"l2":1},{"gw":12,"e1":1439546,"p1":62,"w1":0,"d1":0,"l1":1,"e2":1681477,"p2":65,"w2":1,"d2":0,"l2":0},{"gw":12,"e1":4341982,"p1":46,"w1":1,"d1":0,"l1":0,"e2":4291449,"p2":34,"w2":0,"d2":0,"l2":1},{"gw":12,"e1":531923,"p1":49,"w1":0,"d1":0,"l1":1,"e2":7689777,"p2":52,"w2":1,"d2":0,"l2":0},{"gw":12,"e1":1825897,"p1":40,"w1":0,"d1":0,"l1":1,"e2":7519057,"p2":57,"w2":1,"d2":0,"l2":0},{"gw":13,"e1":7689777,"p1":40,"w1":1,"d1":0,"l1":0,"e2":2963978,"p2":23,"w2":0,"d2":0,"l2":1},{"gw":13,"e1":4291449,"p1":32,"w1":0,"d1":0,"l1":1,"e2":7519057,"p2":65,"w2":1,"d2":0,"l2":0},{"gw":13,"e1":1681477,"p1":73,"w1":1,"d1":0,"l1":0,"e2":1825897,"p2":34,"w2":0,"d2":0,"l2":1},{"gw":13,"e1":1189302,"p1":38,"w1":0,"d1":0,"l1":1,"e2":531923,"p2":41,"w2":1,"d2":0,"l2":0},{"gw":13,"e1":4312209,"p1":44,"w1":1,"d1":0,"l1":0,"e2":4341982,"p2":30,"w2":0,"d2":0,"l2":1},{"gw":13,"e1":780167,"p1":51,"w1":1,"d1":0,"l1":0,"e2":1439546,"p2":38,"w2":0,"d2":0,"l2":1},{"gw":13,"e1":1389473,"p1":56,"w1":0,"d1":1,"l1":0,"e2":2345898,"p2":56,"w2":0,"d2":1,"l2":0},{"gw":13,"e1":4528474,"p1":51,"w1":1,"d1":0,"l1":0,"e2":7441005,"p2":46,"w2":0,"d2":0,"l2":1},{"gw":14,"e1":2963978,"p1":40,"w1":0,"d1":0,"l1":1,"e2":4528474,"p2":66,"w2":1,"d2":0,"l2":0},{"gw":14,"e1":7441005,"p1":63,"w1":1,"d1":0,"l1":0,"e2":1389473,"p2":41,"w2":0,"d2":0,"l2":1},{"gw":14,"e1":2345898,"p1":45,"w1":0,"d1":1,"l1":0,"e2":780167,"p2":45,"w2":0,"d2":1,"l2":0},{"gw":14,"e1":1439546,"p1":56,"w1":1,"d1":0,"l1":0,"e2":4312209,"p2":33,"w2":0,"d2":0,"l2":1},{"gw":14,"e1":4341982,"p1":79,"w1":1,"d1":0,"l1":0,"e2":1189302,"p2":75,"w2":0,"d2":0,"l2":1},{"gw":14,"e1":531923,"p1":46,"w1":0,"d1":0,"l1":1,"e2":1681477,"p2":65,"w2":1,"d2":0,"l2":0},{"gw":14,"e1":1825897,"p1":38,"w1":1,"d1":0,"l1":0,"e2":4291449,"p2":37,"w2":0,"d2":0,"l2":1},{"gw":14,"e1":7519057,"p1":44,"w1":1,"d1":0,"l1":0,"e2":7689777,"p2":41,"w2":0,"d2":0,"l2":1},{"gw":15,"e1":7441005,"p1":54,"w1":1,"d1":0,"l1":0,"e2":2963978,"p2":44,"w2":0,"d2":0,"l2":1},{"gw":15,"e1":2345898,"p1":59,"w1":0,"d1":0,"l1":1,"e2":4528474,"p2":61,"w2":1,"d2":0,"l2":0},{"gw":15,"e1":1439546,"p1":69,"w1":1,"d1":0,"l1":0,"e2":1389473,"p2":52,"w2":0,"d2":0,"l2":1},{"gw":15,"e1":4341982,"p1":80,"w1":1,"d1":0,"l1":0,"e2":780167,"p2":76,"w2":0,"d2":0,"l2":1},{"gw":15,"e1":531923,"p1":51,"w1":1,"d1":0,"l1":0,"e2":4312209,"p2":45,"w2":0,"d2":0,"l2":1},{"gw":15,"e1":1825897,"p1":103,"w1":1,"d1":0,"l1":0,"e2":1189302,"p2":78,"w2":0,"d2":0,"l2":1},{"gw":15,"e1":7519057,"p1":61,"w1":1,"d1":0,"l1":0,"e2":1681477,"p2":57,"w2":0,"d2":0,"l2":1},{"gw":15,"e1":7689777,"p1":47,"w1":0,"d1":0,"l1":1,"e2":4291449,"p2":90,"w2":1,"d2":0,"l2":0},{"gw":16,"e1":2345898,"p1":72,"w1":0,"d1":0,"l1":0,"e2":2963978,"p2":46,"w2":0,"d2":0,"l2":0},{"gw":16,"e1":1439546,"p1":36,"w1":0,"d1":0,"l1":0,"e2":7441005,"p2":34,"w2":0,"d2":0,"l2":0},{"gw":16,"e1":4341982,"p1":41,"w1":0,"d1":0,"l1":0,"e2":4528474,"p2":58,"w2":0,"d2":0,"l2":0},{"gw":16,"e1":531923,"p1":47,"w1":0,"d1":0,"l1":0,"e2":1389473,"p2":68,"w2":0,"d2":0,"l2":0},{"gw":16,"e1":1825897,"p1":34,"w1":0,"d1":0,"l1":0,"e2":780167,"p2":54,"w2":0,"d2":0,"l2":0},{"gw":16,"e1":7519057,"p1":83,"w1":0,"d1":0,"l1":0,"e2":4312209,"p2":37,"w2":0,"d2":0,"l2":0},{"gw":16,"e1":7689777,"p1":61,"w1":0,"d1":0,"l1":0,"e2":1189302,"p2":66,"w2":0,"d2":0,"l2":0},{"gw":16,"e1":4291449,"p1":40,"w1":0,"d1":0,"l1":0,"e2":1681477,"p2":65,"w2":0,"d2":0,"l2":0}],"histories":{"4341982":{"gws":[{"gw":1,"pts":50,"cost":0,"bench":7,"or":4383525},{"gw":2,"pts":104,"cost":0,"bench":25,"or":1568336},{"gw":3,"pts":57,"cost":0,"bench":8,"or":1240844},{"gw":4,"pts":85,"cost":0,"bench":2,"or":909264},{"gw":5,"pts":45,"cost":0,"bench":23,"or":1162645},{"gw":6,"pts":67,"cost":0,"bench":17,"or":1156782},{"gw":7,"pts":63,"cost":0,"bench":7,"or":1369903},{"gw":8,"pts":61,"cost":0,"bench":3,"or":824592},{"gw":9,"pts":61,"cost":0,"bench":2,"or":697889},{"gw":10,"pts":76,"cost":0,"bench":9,"or":435323},{"gw":11,"pts":31,"cost":0,"bench":4,"or":550048},{"gw":12,"pts":46,"cost":0,"bench":5,"or":688244},{"gw":13,"pts":34,"cost":4,"bench":10,"or":1179612},{"gw":14,"pts":79,"cost":0,"bench":13,"or":504300},{"gw":15,"pts":80,"cost":0,"bench":0,"or":310341},{"gw":16,"pts":41,"cost":0,"bench":6,"or":464477}],"chips":[{"gw":3,"name":"3xc"},{"gw":4,"name":"wildcard"},{"gw":15,"name":"bboost"},{"gw":16,"name":"freehit"}]},"1825897":{"gws":[{"gw":1,"pts":55,"cost":0,"bench":2,"or":2935782},{"gw":2,"pts":84,"cost":0,"bench":8,"or":3421950},{"gw":3,"pts":53,"cost":0,"bench":10,"or":3299514},{"gw":4,"pts":93,"cost":0,"bench":10,"or":1569102},{"gw":5,"pts":55,"cost":0,"bench":10,"or":1228331},{"gw":6,"pts":50,"cost":0,"bench":15,"or":2195350},{"gw":7,"pts":65,"cost":4,"bench":0,"or":2455422},{"gw":8,"pts":58,"cost":0,"bench":12,"or":1811876},{"gw":9,"pts":54,"cost":0,"bench":22,"or":1761928},{"gw":10,"pts":75,"cost":0,"bench":7,"or":1238450},{"gw":11,"pts":40,"cost":0,"bench":15,"or":1123622},{"gw":12,"pts":40,"cost":0,"bench":13,"or":1488592},{"gw":13,"pts":34,"cost":0,"bench":9,"or":1989878},{"gw":14,"pts":38,"cost":0,"bench":13,"or":2390596},{"gw":15,"pts":103,"cost":0,"bench":3,"or":1055256},{"gw":16,"pts":34,"cost":0,"bench":14,"or":1475866}],"chips":[{"gw":3,"name":"wildcard"},{"gw":4,"name":"3xc"},{"gw":7,"name":"bboost"}]},"4528474":{"gws":[{"gw":1,"pts":54,"cost":0,"bench":1,"or":3208418},{"gw":2,"pts":92,"cost":0,"bench":13,"or":2511239},{"gw":3,"pts":39,"cost":0,"bench":16,"or":4210914},{"gw":4,"pts":52,"cost":0,"bench":2,"or":5928244},{"gw":5,"pts":58,"cost":0,"bench":17,"or":4937250},{"gw":6,"pts":82,"cost":0,"bench":10,"or":3092019},{"gw":7,"pts":53,"cost":0,"bench":0,"or":3745932},{"gw":8,"pts":31,"cost":0,"bench":2,"or":4736662},{"gw":9,"pts":59,"cost":0,"bench":16,"or":4041693},{"gw":10,"pts":54,"cost":0,"bench":2,"or":4172750},{"gw":11,"pts":26,"cost":0,"bench":14,"or":4692526},{"gw":12,"pts":63,"cost":0,"bench":8,"or":3894934},{"gw":13,"pts":51,"cost":0,"bench":2,"or":3638516},{"gw":14,"pts":66,"cost":0,"bench":3,"or":2804461},{"gw":15,"pts":61,"cost":0,"bench":9,"or":2816112},{"gw":16,"pts":58,"cost":0,"bench":0,"or":2360961}],"chips":[{"gw":5,"name":"wildcard"},{"gw":11,"name":"3xc"},{"gw":16,"name":"bboost"}]},"1681477":{"gws":[{"gw":1,"pts":62,"cost":0,"bench":0,"or":1436683},{"gw":2,"pts":76,"cost":0,"bench":12,"or":3482015},{"gw":3,"pts":51,"cost":0,"bench":7,"or":3687341},{"gw":4,"pts":68,"cost":0,"bench":12,"or":4010916},{"gw":5,"pts":32,"cost":0,"bench":13,"or":5480743},{"gw":6,"pts":71,"cost":0,"bench":4,"or":4398394},{"gw":7,"pts":64,"cost":0,"bench":6,"or":4159904},{"gw":8,"pts":59,"cost":0,"bench":16,"or":3313350},{"gw":9,"pts":59,"cost":4,"bench":30,"or":3017762},{"gw":10,"pts":58,"cost":0,"bench":9,"or":3034070},{"gw":11,"pts":39,"cost":0,"bench":12,"or":2881683},{"gw":12,"pts":69,"cost":4,"bench":14,"or":2183108},{"gw":13,"pts":73,"cost":0,"bench":13,"or":1273514},{"gw":14,"pts":65,"cost":0,"bench":8,"or":837809},{"gw":15,"pts":57,"cost":0,"bench":4,"or":1010002},{"gw":16,"pts":65,"cost":0,"bench":23,"or":716034}],"chips":[{"gw":1,"name":"bboost"},{"gw":2,"name":"wildcard"},{"gw":3,"name":"3xc"}]},"7441005":{"gws":[{"gw":1,"pts":41,"cost":0,"bench":0,"or":6875541},{"gw":2,"pts":101,"cost":0,"bench":0,"or":2944993},{"gw":3,"pts":42,"cost":0,"bench":1,"or":4306482},{"gw":4,"pts":112,"cost":0,"bench":0,"or":903369},{"gw":5,"pts":55,"cost":0,"bench":0,"or":681210},{"gw":6,"pts":37,"cost":0,"bench":0,"or":2303406},{"gw":7,"pts":61,"cost":0,"bench":3,"or":2537012},{"gw":8,"pts":34,"cost":0,"bench":0,"or":3285554},{"gw":9,"pts":51,"cost":0,"bench":0,"or":3207866},{"gw":10,"pts":66,"cost":0,"bench":0,"or":2804052},{"gw":11,"pts":37,"cost":0,"bench":0,"or":2753435},{"gw":12,"pts":44,"cost":0,"bench":0,"or":2997945},{"gw":13,"pts":46,"cost":0,"bench":8,"or":3022112},{"gw":14,"pts":63,"cost":0,"bench":0,"or":2362109},{"gw":15,"pts":54,"cost":0,"bench":0,"or":2680480},{"gw":16,"pts":34,"cost":0,"bench":4,"or":3124206}],"chips":[{"gw":4,"name":"freehit"},{"gw":7,"name":"wildcard"}]},"531923":{"gws":[{"gw":1,"pts":45,"cost":0,"bench":16,"or":5859109},{"gw":2,"pts":113,"cost":0,"bench":19,"or":1213143},{"gw":3,"pts":51,"cost":0,"bench":19,"or":1427529},{"gw":4,"pts":91,"cost":0,"bench":7,"or":731330},{"gw":5,"pts":68,"cost":0,"bench":23,"or":227312},{"gw":6,"pts":48,"cost":0,"bench":24,"or":826456},{"gw":7,"pts":56,"cost":0,"bench":17,"or":1331137},{"gw":8,"pts":38,"cost":0,"bench":4,"or":1748969},{"gw":9,"pts":68,"cost":0,"bench":1,"or":1149183},{"gw":10,"pts":66,"cost":0,"bench":11,"or":1038746},{"gw":11,"pts":29,"cost":4,"bench":21,"or":1430605},{"gw":12,"pts":49,"cost":0,"bench":13,"or":1481018},{"gw":13,"pts":45,"cost":4,"bench":11,"or":1739910},{"gw":14,"pts":46,"cost":0,"bench":23,"or":1809070},{"gw":15,"pts":51,"cost":0,"bench":15,"or":2231652},{"gw":16,"pts":47,"cost":0,"bench":3,"or":2221282}],"chips":[{"gw":7,"name":"wildcard"}]},"7519057":{"gws":[{"gw":1,"pts":58,"cost":0,"bench":23,"or":2201654},{"gw":2,"pts":104,"cost":0,"bench":20,"or":912695},{"gw":3,"pts":61,"cost":0,"bench":12,"or":502527},{"gw":4,"pts":98,"cost":0,"bench":12,"or":153698},{"gw":5,"pts":54,"cost":0,"bench":2,"or":124040},{"gw":6,"pts":73,"cost":0,"bench":17,"or":114773},{"gw":7,"pts":77,"cost":0,"bench":8,"or":83165},{"gw":8,"pts":64,"cost":0,"bench":11,"or":23967},{"gw":9,"pts":54,"cost":0,"bench":10,"or":50423},{"gw":10,"pts":65,"cost":0,"bench":3,"or":58027},{"gw":11,"pts":44,"cost":0,"bench":10,"or":37878},{"gw":12,"pts":57,"cost":0,"bench":9,"or":34073},{"gw":13,"pts":65,"cost":0,"bench":17,"or":13298},{"gw":14,"pts":44,"cost":0,"bench":9,"or":29158},{"gw":15,"pts":61,"cost":0,"bench":9,"or":42872},{"gw":16,"pts":83,"cost":0,"bench":0,"or":9506}],"chips":[{"gw":7,"name":"3xc"},{"gw":16,"name":"bboost"}]},"780167":{"gws":[{"gw":1,"pts":51,"cost":0,"bench":11,"or":4087187},{"gw":2,"pts":113,"cost":0,"bench":17,"or":783760},{"gw":3,"pts":60,"cost":0,"bench":20,"or":463077},{"gw":4,"pts":110,"cost":0,"bench":0,"or":43039},{"gw":5,"pts":44,"cost":0,"bench":10,"or":94288},{"gw":6,"pts":73,"cost":0,"bench":7,"or":89981},{"gw":7,"pts":69,"cost":0,"bench":0,"or":114728},{"gw":8,"pts":39,"cost":0,"bench":4,"or":213407},{"gw":9,"pts":69,"cost":0,"bench":8,"or":130809},{"gw":10,"pts":64,"cost":0,"bench":3,"or":147450},{"gw":11,"pts":35,"cost":0,"bench":6,"or":167524},{"gw":12,"pts":50,"cost":0,"bench":3,"or":206415},{"gw":13,"pts":51,"cost":0,"bench":11,"or":197813},{"gw":14,"pts":45,"cost":0,"bench":6,"or":264567},{"gw":15,"pts":76,"cost":0,"bench":3,"or":178253},{"gw":16,"pts":54,"cost":0,"bench":9,"or":188194}],"chips":[{"gw":3,"name":"3xc"},{"gw":4,"name":"bboost"},{"gw":6,"name":"wildcard"}]},"7689777":{"gws":[{"gw":1,"pts":77,"cost":0,"bench":9,"or":170961},{"gw":2,"pts":100,"cost":0,"bench":26,"or":255722},{"gw":3,"pts":44,"cost":0,"bench":20,"or":590270},{"gw":4,"pts":97,"cost":0,"bench":9,"or":201684},{"gw":5,"pts":60,"cost":0,"bench":2,"or":92417},{"gw":6,"pts":61,"cost":0,"bench":6,"or":220241},{"gw":7,"pts":57,"cost":0,"bench":2,"or":488025},{"gw":8,"pts":55,"cost":0,"bench":9,"or":337752},{"gw":9,"pts":55,"cost":0,"bench":20,"or":417094},{"gw":10,"pts":45,"cost":0,"bench":18,"or":846278},{"gw":11,"pts":32,"cost":0,"bench":11,"or":974067},{"gw":12,"pts":52,"cost":0,"bench":8,"or":951907},{"gw":13,"pts":40,"cost":0,"bench":3,"or":1193500},{"gw":14,"pts":41,"cost":0,"bench":14,"or":1417616},{"gw":15,"pts":47,"cost":0,"bench":10,"or":1974395},{"gw":16,"pts":61,"cost":0,"bench":13,"or":1555847}],"chips":[]},"1439546":{"gws":[{"gw":1,"pts":67,"cost":0,"bench":8,"or":787025},{"gw":2,"pts":61,"cost":0,"bench":4,"or":4961780},{"gw":3,"pts":37,"cost":0,"bench":7,"or":6624071},{"gw":4,"pts":81,"cost":0,"bench":2,"or":5068392},{"gw":5,"pts":49,"cost":0,"bench":13,"or":4925389},{"gw":6,"pts":67,"cost":12,"bench":2,"or":5194807},{"gw":7,"pts":58,"cost":0,"bench":2,"or":5238765},{"gw":8,"pts":35,"cost":8,"bench":5,"or":6377247},{"gw":9,"pts":55,"cost":0,"bench":4,"or":5812490},{"gw":10,"pts":54,"cost":0,"bench":8,"or":5786739},{"gw":11,"pts":36,"cost":0,"bench":5,"or":5747329},{"gw":12,"pts":62,"cost":0,"bench":0,"or":4961628},{"gw":13,"pts":38,"cost":0,"bench":0,"or":5262251},{"gw":14,"pts":56,"cost":0,"bench":4,"or":4872764},{"gw":15,"pts":69,"cost":0,"bench":6,"or":4380741},{"gw":16,"pts":36,"cost":0,"bench":16,"or":4596404}],"chips":[{"gw":3,"name":"wildcard"}]},"2963978":{"gws":[{"gw":1,"pts":64,"cost":0,"bench":4,"or":1142767},{"gw":2,"pts":96,"cost":0,"bench":9,"or":1107832},{"gw":3,"pts":68,"cost":0,"bench":7,"or":343858},{"gw":4,"pts":55,"cost":0,"bench":12,"or":1733423},{"gw":5,"pts":42,"cost":0,"bench":5,"or":2274730},{"gw":6,"pts":54,"cost":0,"bench":8,"or":2958093},{"gw":7,"pts":44,"cost":0,"bench":4,"or":4226564},{"gw":8,"pts":44,"cost":0,"bench":8,"or":4352431},{"gw":9,"pts":55,"cost":0,"bench":10,"or":3924391},{"gw":10,"pts":43,"cost":0,"bench":13,"or":4656739},{"gw":11,"pts":65,"cost":0,"bench":0,"or":3120987},{"gw":12,"pts":53,"cost":0,"bench":6,"or":2926482},{"gw":13,"pts":23,"cost":0,"bench":4,"or":4028829},{"gw":14,"pts":40,"cost":0,"bench":9,"or":4398820},{"gw":15,"pts":44,"cost":0,"bench":11,"or":5043627},{"gw":16,"pts":46,"cost":0,"bench":9,"or":4800708}],"chips":[{"gw":6,"name":"wildcard"},{"gw":11,"name":"bboost"}]},"4312209":{"gws":[{"gw":1,"pts":65,"cost":0,"bench":0,"or":1011629},{"gw":2,"pts":64,"cost":0,"bench":3,"or":4745016},{"gw":3,"pts":66,"cost":0,"bench":9,"or":2886988},{"gw":4,"pts":76,"cost":0,"bench":13,"or":2665836},{"gw":5,"pts":40,"cost":0,"bench":14,"or":3440315},{"gw":6,"pts":77,"cost":0,"bench":17,"or":2309988},{"gw":7,"pts":81,"cost":4,"bench":11,"or":1673154},{"gw":8,"pts":48,"cost":0,"bench":4,"or":1591721},{"gw":9,"pts":59,"cost":4,"bench":23,"or":1548235},{"gw":10,"pts":58,"cost":0,"bench":9,"or":1664619},{"gw":11,"pts":29,"cost":0,"bench":4,"or":1971561},{"gw":12,"pts":43,"cost":4,"bench":5,"or":2440480},{"gw":13,"pts":44,"cost":0,"bench":10,"or":2572042},{"gw":14,"pts":37,"cost":4,"bench":22,"or":3229551},{"gw":15,"pts":49,"cost":4,"bench":4,"or":3915423},{"gw":16,"pts":37,"cost":0,"bench":22,"or":4140938}],"chips":[{"gw":1,"name":"bboost"},{"gw":2,"name":"wildcard"},{"gw":3,"name":"freehit"},{"gw":7,"name":"3xc"}]},"4291449":{"gws":[{"gw":1,"pts":56,"cost":0,"bench":11,"or":2677591},{"gw":2,"pts":80,"cost":0,"bench":6,"or":3757988},{"gw":3,"pts":70,"cost":0,"bench":5,"or":1706389},{"gw":4,"pts":63,"cost":0,"bench":10,"or":2893386},{"gw":5,"pts":52,"cost":0,"bench":14,"or":2598730},{"gw":6,"pts":62,"cost":0,"bench":6,"or":2689559},{"gw":7,"pts":44,"cost":0,"bench":17,"or":3973625},{"gw":8,"pts":48,"cost":0,"bench":0,"or":3842033},{"gw":9,"pts":46,"cost":0,"bench":3,"or":3993318},{"gw":10,"pts":54,"cost":0,"bench":4,"or":4125782},{"gw":11,"pts":27,"cost":0,"bench":12,"or":4593097},{"gw":12,"pts":34,"cost":0,"bench":10,"or":5252210},{"gw":13,"pts":32,"cost":0,"bench":14,"or":5814055},{"gw":14,"pts":37,"cost":0,"bench":11,"or":6289141},{"gw":15,"pts":90,"cost":0,"bench":7,"or":4831165},{"gw":16,"pts":40,"cost":0,"bench":0,"or":4843102}],"chips":[{"gw":3,"name":"3xc"},{"gw":16,"name":"bboost"}]},"1389473":{"gws":[{"gw":1,"pts":63,"cost":0,"bench":8,"or":1282717},{"gw":2,"pts":128,"cost":0,"bench":0,"or":44265},{"gw":3,"pts":50,"cost":0,"bench":19,"or":82781},{"gw":4,"pts":82,"cost":0,"bench":11,"or":131928},{"gw":5,"pts":60,"cost":0,"bench":17,"or":57702},{"gw":6,"pts":66,"cost":0,"bench":17,"or":108129},{"gw":7,"pts":57,"cost":0,"bench":6,"or":291597},{"gw":8,"pts":38,"cost":0,"bench":5,"or":486686},{"gw":9,"pts":48,"cost":0,"bench":17,"or":718654},{"gw":10,"pts":80,"cost":4,"bench":12,"or":457780},{"gw":11,"pts":22,"cost":0,"bench":17,"or":786045},{"gw":12,"pts":50,"cost":0,"bench":26,"or":828954},{"gw":13,"pts":56,"cost":0,"bench":6,"or":672485},{"gw":14,"pts":41,"cost":0,"bench":19,"or":853110},{"gw":15,"pts":52,"cost":0,"bench":21,"or":1159252},{"gw":16,"pts":68,"cost":0,"bench":5,"or":771552}],"chips":[{"gw":2,"name":"bboost"},{"gw":3,"name":"3xc"},{"gw":4,"name":"wildcard"},{"gw":9,"name":"freehit"}]},"2345898":{"gws":[{"gw":1,"pts":53,"cost":0,"bench":0,"or":3482299},{"gw":2,"pts":70,"cost":0,"bench":4,"or":5574442},{"gw":3,"pts":52,"cost":0,"bench":3,"or":5514853},{"gw":4,"pts":62,"cost":4,"bench":9,"or":6293606},{"gw":5,"pts":61,"cost":0,"bench":6,"or":5069586},{"gw":6,"pts":45,"cost":0,"bench":1,"or":5975519},{"gw":7,"pts":58,"cost":0,"bench":3,"or":5919514},{"gw":8,"pts":26,"cost":0,"bench":1,"or":7010944},{"gw":9,"pts":52,"cost":0,"bench":1,"or":6603466},{"gw":10,"pts":48,"cost":0,"bench":1,"or":6787509},{"gw":11,"pts":38,"cost":0,"bench":3,"or":6657888},{"gw":12,"pts":59,"cost":0,"bench":3,"or":6016204},{"gw":13,"pts":56,"cost":0,"bench":4,"or":5447112},{"gw":14,"pts":45,"cost":0,"bench":10,"or":5577387},{"gw":15,"pts":59,"cost":0,"bench":19,"or":5468965},{"gw":16,"pts":72,"cost":0,"bench":0,"or":4169603}],"chips":[{"gw":4,"name":"3xc"},{"gw":7,"name":"wildcard"},{"gw":12,"name":"freehit"},{"gw":16,"name":"bboost"}]},"1189302":{"gws":[{"gw":1,"pts":44,"cost":0,"bench":3,"or":6124832},{"gw":2,"pts":72,"cost":0,"bench":0,"or":6465194},{"gw":3,"pts":61,"cost":0,"bench":1,"or":5267498},{"gw":4,"pts":44,"cost":0,"bench":1,"or":7196297},{"gw":5,"pts":37,"cost":0,"bench":20,"or":7766245},{"gw":6,"pts":41,"cost":0,"bench":7,"or":8246844},{"gw":7,"pts":80,"cost":0,"bench":4,"or":6957391},{"gw":8,"pts":71,"cost":0,"bench":3,"or":5429393},{"gw":9,"pts":63,"cost":0,"bench":5,"or":4438442},{"gw":10,"pts":37,"cost":0,"bench":6,"or":5445099},{"gw":11,"pts":28,"cost":0,"bench":16,"or":5824249},{"gw":12,"pts":38,"cost":0,"bench":18,"or":6185972},{"gw":13,"pts":38,"cost":0,"bench":6,"or":6399158},{"gw":14,"pts":75,"cost":0,"bench":11,"or":5196856},{"gw":15,"pts":78,"cost":0,"bench":19,"or":4287494},{"gw":16,"pts":66,"cost":0,"bench":2,"or":3325024}],"chips":[{"gw":5,"name":"wildcard"},{"gw":7,"name":"3xc"}]}},"players":{"1":["Raya","ARS","GKP"],"4":["Gabriel","ARS","DEF"],"5":["J.Timber","ARS","DEF"],"6":["Saliba","ARS","DEF"],"8":["Calafiori","ARS","DEF"],"10":["White","ARS","DEF"],"11":["Mosquera","ARS","DEF"],"12":["Saka","ARS","MID"],"13":["Rice","ARS","MID"],"15":["Ødegaard","ARS","MID"],"16":["Madueke","ARS","MID"],"28":["Martinez","CHE","GKP"],"31":["Konsa","ARS","DEF"],"32":["Cash","AVL","DEF"],"40":["Rogers","CHE","MID"],"45":["McGinn","AVL","MID"],"53":["Manzambi","AVL","MID"],"57":["Petrović","BOU","GKP"],"60":["Hill","BOU","DEF"],"67":["Rayan","BOU","MID"],"68":["Tavernier","BOU","MID"],"69":["Scott","BOU","MID"],"79":["Evanilson","BOU","FWD"],"82":["Kelleher","BRE","GKP"],"87":["Ajer","BRE","DEF"],"88":["Kayode","BRE","DEF"],"94":["Schade","BRE","MID"],"95":["O.Dango","BRE","MID"],"98":["Janelt","BRE","MID"],"106":["Thiago","BRE","FWD"],"109":["Verbruggen","BHA","GKP"],"112":["Van Hecke","TOT","DEF"],"115":["De Cuyper","BHA","DEF"],"124":["Groß","BHA","MID"],"125":["Georginio","BHA","FWD"],"127":["Gomez","BHA","MID"],"138":["Kostoulas","BHA","FWD"],"142":["James","CHE","DEF"],"151":["Acheampong","CHE","DEF"],"154":["Palmer","CHE","MID"],"165":["João Pedro","CHE","FWD"],"166":["N.Jackson","AVL","FWD"],"173":["Thomas","COV","DEF"],"175":["van Ewijk","COV","DEF"],"176":["Dasilva","COV","DEF"],"183":["Rudoni","COV","MID"],"194":["Thomas-Asante","COV","FWD"],"198":["Henderson","CRY","GKP"],"201":["Muñoz","NFO","DEF"],"204":["Mitchell","CRY","DEF"],"212":["Hughes","CRY","MID"],"223":["Mateta","CRY","FWD"],"226":["Pickford","EVE","GKP"],"229":["Tarkowski","EVE","DEF"],"230":["Branthwaite","EVE","DEF"],"236":["Dewsbury-Hall","EVE","MID"],"237":["Ndiaye","MCI","MID"],"249":["Barry","EVE","FWD"],"256":["Tete","FUL","DEF"],"259":["Diop","IPS","DEF"],"260":["Wilson","LEE","MID"],"268":["King","FUL","MID"],"277":["Egan","HUL","DEF"],"279":["Ajayi","HUL","DEF"],"286":["Belloumi","HUL","MID"],"290":["Slater","HUL","MID"],"305":["Davis","IPS","DEF"],"316":["Emersonn","IPS","FWD"],"321":["Walle Egeli","IPS","FWD"],"329":["Rodon","LEE","DEF"],"330":["Bogle","LEE","DEF"],"334":["Muharemović","LEE","DEF"],"336":["Okafor","LEE","MID"],"338":["Ampadu","LEE","MID"],"346":["Calvert-Lewin","LEE","FWD"],"350":["A.Becker","LIV","GKP"],"356":["Virgil","LIV","DEF"],"358":["Kerkez","LIV","DEF"],"362":["Jacquet","LIV","DEF"],"366":["Wirtz","LIV","MID"],"367":["Gakpo","LIV","MID"],"368":["Szoboszlai","LIV","MID"],"369":["Ngumoha","LIV","MID"],"377":["Munoz","LIV","MID"],"379":["Isak","LIV","FWD"],"385":["Trafford","LEE","GKP"],"387":["O'Reilly","MCI","DEF"],"388":["Guéhi","MCI","DEF"],"391":["Gvardiol","MCI","DEF"],"397":["Semenyo","MCI","MID"],"398":["Foden","MCI","MID"],"399":["Cherki","MCI","MID"],"400":["Doku","MCI","MID"],"411":["Haaland","MCI","FWD"],"412":["Lammens","MUN","GKP"],"418":["Maguire","MUN","DEF"],"423":["Shaw","MUN","DEF"],"426":["B.Fernandes","MUN","MID"],"427":["Mbeumo","MUN","MID"],"428":["Cunha","MUN","MID"],"448":["Burn","NEW","DEF"],"449":["Hall","NEW","DEF"],"452":["Bruno G.","ARS","MID"],"453":["Barnes","NEW","MID"],"454":["Elanga","NEW","MID"],"455":["Tonali","TOT","MID"],"464":["Wissa","NEW","FWD"],"467":["Sels","NFO","GKP"],"469":["N.Williams","NFO","DEF"],"473":["Aina","NFO","DEF"],"474":["Jair Cunha","NFO","DEF"],"480":["Gibbs-White","NFO","MID"],"488":["I.Sangaré","NFO","MID"],"491":["Igor Jesus","NFO","FWD"],"496":["Kinsky","TOT","GKP"],"498":["Senesi","TOT","DEF"],"499":["Pedro Porro","TOT","DEF"],"502":["Robertson","TOT","DEF"],"504":["Vuskovic","BHA","DEF"],"525":["Fernandes","TOT","MID"],"529":["Roefs","SUN","GKP"],"532":["Ballard","SUN","DEF"],"534":["Hume","SUN","DEF"],"539":["O'Nien","SUN","DEF"],"542":["E.Le Fée","SUN","MID"],"544":["Xhaka","SUN","MID"],"552":["Brobbey","SUN","FWD"],"557":["Tzolis","ARS","MID"],"565":["M.Sangaré","BRE","MID"],"566":["Silva","BOU","DEF"],"569":["Gonzalo","FUL","FWD"],"572":["Tzolakis","HUL","GKP"],"586":["Mendy","HUL","DEF"],"597":["Suzuki","AVL","GKP"],"627":["Barcola","LIV","MID"]},"picks":{"4341982":{"1":[[109,6,1],[329,6,1],[10,11,1],[418,1,1],[469,2,1],[426,2,1],[95,3,1],[124,2,1],[427,2,1],[411,2,2],[165,11,1]],"2":[[496,1,1],[329,1,1],[10,7,1],[418,4,1],[542,3,1],[426,23,2],[95,1,1],[427,11,1],[346,8,1],[411,13,1],[165,9,1]],"3":[[109,3,1],[469,7,1],[10,2,1],[418,2,1],[542,8,1],[426,2,1],[124,1,1],[399,3,1],[346,1,1],[411,9,3],[165,1,1]],"4":[[496,7,1],[449,0,1],[31,6,1],[8,6,1],[12,8,1],[154,5,2],[124,17,1],[40,8,1],[249,2,1],[411,9,1],[165,12,1]],"5":[[496,2,1],[449,13,1],[31,1,1],[8,1,1],[474,1,1],[12,2,1],[154,2,1],[236,3,1],[40,2,1],[249,6,1],[411,6,2]],"6":[[496,3,1],[449,0,1],[31,4,1],[8,9,1],[154,8,1],[12,2,2],[124,6,1],[40,9,1],[411,6,1],[165,12,1],[249,6,1]],"7":[[496,2,1],[449,4,1],[31,9,1],[8,6,1],[124,5,1],[12,3,1],[154,2,1],[40,2,1],[165,2,1],[249,2,1],[411,13,2]],"8":[[1,7,1],[334,9,1],[31,14,1],[474,2,1],[8,1,1],[154,-1,1],[68,10,1],[124,0,1],[94,2,1],[40,1,1],[411,8,2]],"9":[[1,5,1],[334,3,1],[31,10,1],[474,1,1],[4,6,1],[154,8,1],[68,3,1],[40,9,1],[94,3,1],[411,2,2],[249,9,1]],"10":[[1,6,1],[334,10,1],[31,8,1],[4,8,2],[124,10,1],[40,2,1],[154,2,1],[68,3,1],[94,1,1],[249,16,1],[411,2,1]],"11":[[1,1,1],[334,2,1],[31,1,1],[4,1,1],[124,4,1],[40,5,1],[154,2,1],[68,8,1],[94,1,1],[249,2,1],[411,2,2]],"12":[[385,7,1],[334,8,1],[31,1,1],[4,1,1],[474,1,1],[94,6,1],[124,2,1],[40,2,1],[68,10,1],[426,4,1],[166,2,2]],"13":[[1,2,1],[356,2,1],[4,2,1],[474,4,1],[480,8,1],[124,3,1],[40,2,1],[68,1,1],[426,1,1],[249,5,1],[166,2,2]],"14":[[385,2,1],[356,1,1],[4,10,1],[334,4,1],[480,3,1],[124,3,1],[68,2,1],[426,16,2],[249,8,1],[346,13,1],[166,1,1]],"15":[[1,2,1],[115,2,1],[474,1,1],[4,2,1],[426,3,2],[68,2,1],[124,10,1],[480,2,1],[346,2,1],[166,20,1],[249,2,1],[385,11,1],[356,0,1],[40,10,1],[334,8,1]],"16":[[109,0,1],[566,10,1],[4,0,1],[115,0,1],[15,0,1],[480,0,1],[124,0,1],[68,3,1],[40,0,1],[411,13,2],[79,2,1]]},"1825897":{"1":[[1,6,1],[469,2,1],[391,9,1],[8,9,1],[525,1,1],[397,2,1],[428,2,1],[237,9,1],[544,9,1],[411,2,2],[223,2,1]],"2":[[1,6,1],[391,5,1],[499,1,1],[8,11,1],[525,2,1],[397,5,1],[428,9,1],[237,4,1],[544,6,1],[411,13,2],[165,9,1]],"3":[[1,3,1],[391,8,1],[449,4,1],[8,2,1],[356,6,1],[399,3,1],[565,0,1],[366,3,1],[557,5,1],[454,1,1],[411,9,2]],"4":[[1,14,1],[356,8,1],[391,11,1],[449,0,1],[8,6,1],[565,4,1],[557,3,1],[367,1,1],[399,1,1],[411,9,1],[165,12,3]],"5":[[1,1,1],[391,4,1],[449,13,1],[8,1,1],[88,6,1],[565,0,1],[40,2,1],[557,2,1],[399,8,1],[411,6,2],[249,6,1]],"6":[[1,3,1],[391,4,1],[449,0,2],[8,9,1],[88,0,1],[399,10,1],[40,9,1],[453,2,1],[565,1,1],[249,6,1],[411,6,1]],"7":[[1,9,1],[356,4,1],[391,0,1],[449,4,1],[8,6,1],[15,3,1],[40,2,1],[453,2,1],[286,2,1],[411,13,2],[165,2,1],[496,2,1],[399,0,1],[249,2,1],[88,1,1]],"8":[[1,7,1],[356,9,1],[449,5,1],[8,1,1],[88,4,1],[15,3,1],[40,1,1],[453,8,1],[399,0,1],[286,4,1],[411,8,2]],"9":[[496,6,1],[88,5,1],[449,2,1],[356,1,1],[286,5,1],[399,1,1],[40,9,1],[453,2,1],[15,3,1],[166,9,2],[411,2,1]],"10":[[1,6,1],[112,4,1],[356,4,1],[8,6,1],[453,2,1],[40,2,1],[15,11,1],[399,9,1],[166,11,1],[249,16,1],[411,2,2]],"11":[[1,1,1],[112,6,1],[356,6,1],[8,1,1],[453,7,1],[40,5,1],[15,5,1],[399,1,1],[166,2,1],[249,2,1],[411,2,2]],"12":[[496,6,1],[112,7,1],[356,4,1],[8,0,1],[154,2,1],[40,2,1],[15,1,1],[286,3,1],[249,2,1],[166,2,2],[411,9,1]],"13":[[496,3,1],[356,2,1],[449,3,1],[259,3,1],[112,0,1],[15,2,1],[40,2,2],[154,2,1],[411,8,1],[166,2,1],[249,5,1]],"14":[[57,1,1],[334,4,1],[8,2,1],[449,2,1],[16,2,2],[154,5,1],[40,3,1],[15,2,1],[249,8,1],[166,1,1],[411,6,1]],"15":[[496,0,1],[449,9,1],[8,5,1],[334,8,1],[286,1,1],[15,15,1],[40,10,1],[154,7,1],[16,2,1],[411,6,1],[166,20,2]],"16":[[57,2,1],[8,0,1],[334,6,1],[115,0,1],[16,0,1],[154,0,1],[40,0,1],[15,0,1],[249,0,1],[166,0,1],[411,13,2]]},"4528474":{"1":[[412,1,1],[230,6,1],[204,1,1],[498,3,1],[426,2,2],[12,9,1],[480,2,1],[236,11,1],[464,4,1],[379,2,1],[165,11,1]],"2":[[412,2,1],[230,4,1],[532,8,1],[176,2,1],[426,23,1],[12,11,2],[236,2,1],[368,4,1],[379,8,1],[464,8,1],[165,9,1]],"3":[[412,2,1],[230,3,1],[176,2,1],[532,4,1],[426,2,2],[12,2,1],[236,2,1],[368,3,1],[480,3,1],[165,1,1],[379,13,1]],"4":[[572,2,1],[230,6,1],[204,1,1],[532,0,1],[426,2,1],[12,8,2],[236,2,1],[367,1,1],[480,8,1],[165,12,1],[379,2,1]],"5":[[109,6,1],[230,8,1],[115,6,1],[391,4,1],[94,9,1],[12,2,1],[480,2,1],[236,3,1],[40,2,1],[411,6,2],[194,4,1]],"6":[[109,9,1],[230,3,1],[115,15,1],[391,4,1],[94,1,1],[12,2,1],[236,13,1],[40,9,1],[480,2,1],[165,12,1],[411,6,2]],"7":[[109,6,1],[230,1,1],[115,6,1],[391,0,1],[94,0,1],[12,3,1],[236,2,1],[40,2,1],[194,5,1],[411,13,2],[165,2,1]],"8":[[109,2,1],[8,1,1],[115,1,1],[391,1,1],[94,2,1],[452,1,1],[480,2,1],[236,2,1],[40,1,1],[411,8,2],[194,2,1]],"9":[[109,11,1],[31,10,1],[115,9,1],[391,2,1],[94,3,1],[452,3,1],[236,4,1],[40,9,1],[480,2,1],[346,2,1],[411,2,2]],"10":[[109,6,1],[31,8,1],[115,6,1],[8,6,1],[230,3,1],[452,3,1],[236,9,1],[40,2,1],[480,5,1],[346,2,1],[411,2,2]],"11":[[109,2,1],[31,1,1],[115,1,1],[8,1,1],[230,2,1],[452,2,1],[236,2,1],[40,5,1],[480,2,1],[166,2,1],[411,2,3]],"12":[[109,2,1],[330,5,1],[115,2,1],[8,0,1],[94,6,1],[236,6,1],[40,2,1],[480,13,1],[346,7,1],[166,2,1],[411,9,2]],"13":[[109,10,1],[230,3,1],[115,5,1],[31,0,1],[452,2,1],[480,8,1],[236,1,1],[40,2,1],[411,8,2],[166,2,1],[346,2,1]],"14":[[109,9,1],[8,2,1],[115,6,1],[230,6,1],[452,2,1],[480,3,1],[236,10,1],[453,2,1],[411,6,2],[166,1,1],[346,13,1]],"15":[[109,2,1],[6,2,1],[115,2,1],[8,5,1],[452,9,1],[236,2,1],[453,3,1],[480,2,1],[346,2,1],[166,20,1],[411,6,2]],"16":[[109,0,1],[6,0,1],[115,0,1],[8,0,1],[452,0,1],[236,0,1],[453,18,1],[480,0,1],[124,0,1],[346,11,1],[411,13,2],[82,-4,1],[166,0,1],[230,0,1],[330,7,1]]},"1681477":{"1":[[109,6,1],[418,1,1],[4,5,1],[8,9,1],[427,2,1],[397,2,1],[426,2,2],[94,3,1],[557,6,1],[379,2,1],[165,11,1],[496,2,1],[346,1,1],[334,6,1],[259,2,1]],"2":[[496,1,1],[387,2,1],[329,1,1],[8,11,1],[427,11,1],[565,4,1],[154,7,1],[557,0,1],[368,4,1],[411,13,2],[165,9,1]],"3":[[109,3,1],[31,4,1],[8,2,1],[87,2,1],[557,5,1],[565,0,1],[480,3,1],[368,3,1],[411,9,3],[464,1,1],[165,1,1]],"4":[[109,8,1],[387,1,1],[31,6,1],[8,6,1],[480,8,1],[154,5,2],[557,3,1],[368,3,1],[411,9,1],[464,2,1],[165,12,1]],"5":[[496,2,1],[31,1,1],[387,1,1],[8,1,1],[154,2,1],[453,9,1],[480,2,1],[368,2,1],[565,0,1],[411,6,2],[464,0,1]],"6":[[109,9,1],[31,4,1],[8,9,1],[87,6,1],[112,3,1],[154,8,2],[453,2,1],[480,2,1],[411,6,1],[464,2,1],[165,12,1]],"7":[[109,6,1],[112,4,1],[31,9,1],[8,6,1],[334,5,1],[154,2,1],[453,2,1],[368,1,1],[411,13,2],[464,1,1],[165,2,1]],"8":[[109,2,1],[334,9,1],[31,14,1],[8,1,1],[87,2,1],[154,-1,1],[453,8,1],[565,4,1],[480,2,1],[411,8,2],[346,2,1]],"9":[[496,6,1],[334,3,1],[87,8,1],[112,15,1],[480,2,1],[154,8,1],[453,2,1],[53,7,1],[411,2,2],[346,2,1],[379,2,1]],"10":[[109,6,1],[334,10,1],[8,6,1],[31,8,1],[67,2,1],[154,2,1],[453,2,1],[53,2,1],[411,2,1],[346,2,1],[379,8,2]],"11":[[496,7,1],[112,6,1],[8,1,1],[31,1,1],[504,0,1],[67,3,1],[154,2,1],[53,1,1],[411,2,2],[346,9,1],[379,5,1]],"12":[[496,6,1],[112,7,1],[566,4,1],[334,8,1],[504,1,1],[67,2,1],[366,7,1],[53,9,1],[411,9,1],[346,7,2],[379,2,1]],"13":[[496,3,1],[112,0,1],[566,9,1],[504,5,1],[67,3,1],[366,10,1],[53,2,1],[453,15,1],[480,8,1],[411,8,2],[379,2,1]],"14":[[109,9,1],[334,4,1],[566,1,1],[504,9,1],[53,1,1],[366,2,1],[453,2,1],[480,3,1],[346,13,2],[411,6,1],[379,2,1]],"15":[[109,2,1],[334,8,1],[362,8,1],[504,4,1],[366,3,1],[453,3,1],[480,2,1],[53,11,1],[411,6,2],[346,2,1],[379,2,1]],"16":[[109,0,1],[334,6,1],[362,3,1],[504,0,1],[566,10,1],[366,6,1],[67,1,1],[480,0,1],[346,11,1],[411,13,2],[379,2,1]]},"7441005":{"1":[[1,6,1],[4,5,1],[423,1,1],[175,1,1],[418,1,1],[426,2,1],[12,9,1],[368,8,1],[124,2,1],[411,2,2],[552,2,1]],"2":[[1,6,1],[4,8,1],[423,2,1],[175,2,1],[418,4,1],[426,23,1],[124,13,1],[368,4,1],[12,11,1],[411,13,2],[552,2,1]],"3":[[1,3,1],[4,2,1],[423,4,1],[175,3,1],[418,2,1],[426,2,1],[124,1,1],[368,3,1],[12,2,1],[411,9,2],[552,2,1]],"4":[[1,14,1],[4,9,1],[115,11,1],[469,2,1],[154,5,1],[124,17,1],[40,8,1],[12,8,1],[68,8,1],[411,9,2],[316,12,1]],"5":[[1,1,1],[4,1,1],[423,2,1],[175,0,1],[418,2,1],[426,2,1],[124,14,1],[368,2,1],[12,2,1],[411,6,2],[552,17,1]],"6":[[1,3,1],[4,2,1],[423,3,1],[175,6,1],[418,2,1],[426,1,1],[124,6,1],[368,0,1],[12,2,1],[411,6,2],[552,0,1]],"7":[[572,3,1],[115,6,1],[391,0,1],[173,3,1],[112,4,1],[426,1,1],[124,5,1],[127,8,1],[12,3,1],[411,13,2],[165,2,1]],"8":[[572,3,1],[115,1,1],[391,1,1],[112,7,1],[173,1,1],[204,1,1],[127,2,1],[124,0,1],[249,2,1],[411,8,2],[165,0,1]],"9":[[572,1,1],[115,9,1],[391,2,1],[112,15,1],[204,3,1],[426,2,1],[127,3,1],[124,2,1],[212,1,1],[411,2,2],[249,9,1]],"10":[[572,6,1],[115,6,1],[391,0,1],[112,4,1],[204,1,1],[426,10,1],[124,10,1],[127,9,1],[212,0,1],[411,2,2],[249,16,1]],"11":[[572,10,1],[115,1,1],[391,1,1],[204,1,1],[112,6,1],[173,3,1],[426,2,1],[127,3,1],[124,4,1],[411,2,2],[249,2,1]],"12":[[572,1,1],[115,2,1],[391,4,1],[204,1,1],[112,7,1],[173,1,1],[426,4,1],[127,2,1],[124,2,1],[411,9,2],[249,2,1]],"13":[[572,3,1],[115,5,1],[391,8,1],[112,0,1],[204,1,1],[426,1,1],[124,3,1],[127,3,1],[212,1,1],[411,8,2],[249,5,1]],"14":[[572,11,1],[115,6,1],[391,1,1],[173,1,1],[112,2,1],[426,16,1],[212,0,1],[127,3,1],[124,3,1],[411,6,2],[249,8,1]],"15":[[572,10,1],[115,2,1],[391,3,1],[173,1,1],[112,0,1],[426,3,1],[212,0,1],[127,11,1],[124,10,1],[411,6,2],[249,2,1]],"16":[[572,0,1],[115,0,1],[391,5,1],[112,3,1],[204,0,1],[426,0,1],[124,0,1],[127,0,1],[212,0,1],[411,13,2],[249,0,1]]},"531923":{"1":[[496,2,1],[469,2,1],[391,9,1],[8,9,1],[124,2,1],[426,2,1],[398,1,1],[366,2,1],[411,2,2],[346,1,1],[165,11,1]],"2":[[496,1,1],[418,4,1],[391,5,1],[8,11,1],[124,13,1],[426,23,1],[398,9,1],[366,4,1],[411,13,2],[346,8,1],[165,9,1]],"3":[[109,3,1],[418,2,1],[391,8,1],[8,2,1],[124,1,1],[426,2,1],[15,10,1],[366,3,1],[411,9,2],[346,1,1],[165,1,1]],"4":[[109,8,1],[418,1,1],[391,11,1],[8,6,1],[124,17,1],[426,2,1],[15,3,1],[366,3,1],[411,9,2],[346,10,1],[165,12,1]],"5":[[572,6,1],[469,2,1],[229,14,1],[8,1,1],[391,4,1],[94,9,1],[426,2,1],[15,2,1],[124,14,1],[411,6,2],[346,2,1]],"6":[[572,2,1],[229,3,1],[391,4,1],[8,9,1],[469,1,1],[426,1,1],[15,1,1],[94,1,1],[411,6,2],[346,2,1],[165,12,1]],"7":[[109,6,1],[115,6,1],[229,0,1],[8,6,1],[391,0,1],[124,5,1],[154,2,1],[397,1,1],[236,2,1],[411,13,2],[165,2,1]],"8":[[109,2,1],[115,1,1],[229,2,1],[8,1,1],[362,8,1],[236,2,1],[124,0,1],[154,-1,1],[53,1,1],[411,8,2],[79,6,1]],"9":[[109,11,1],[115,9,1],[229,6,1],[8,6,1],[362,2,1],[236,4,1],[124,2,1],[154,8,1],[53,7,1],[411,2,2],[79,9,1]],"10":[[109,6,1],[229,2,1],[362,4,1],[8,6,1],[115,6,1],[154,2,1],[124,10,1],[236,9,1],[411,2,2],[79,9,1],[379,8,1]],"11":[[109,2,1],[229,-4,1],[362,6,1],[8,1,1],[115,1,1],[154,2,1],[124,4,1],[236,2,1],[411,2,2],[79,6,1],[379,5,1]],"12":[[572,1,1],[334,8,1],[362,4,1],[8,0,1],[115,2,1],[154,2,1],[124,2,1],[68,10,1],[411,9,1],[79,7,1],[379,2,2]],"13":[[572,3,1],[115,5,1],[334,1,1],[112,0,1],[124,3,1],[366,10,1],[368,2,1],[68,1,1],[411,8,2],[79,2,1],[379,2,1]],"14":[[109,9,1],[112,2,1],[334,4,1],[115,6,1],[366,2,1],[124,3,1],[68,2,1],[368,2,1],[411,6,2],[79,2,1],[379,2,1]],"15":[[109,2,1],[115,2,1],[8,5,1],[334,8,1],[124,10,1],[366,3,1],[368,3,1],[68,2,1],[411,6,2],[79,2,1],[379,2,1]],"16":[[109,0,1],[8,0,1],[334,6,1],[115,0,1],[366,6,1],[124,0,1],[68,3,1],[368,2,1],[411,13,2],[79,2,1],[379,2,1]]},"7519057":{"1":[[496,2,1],[469,2,1],[115,17,1],[10,11,1],[124,2,1],[94,3,1],[427,2,1],[426,2,2],[411,2,1],[165,11,1],[491,2,1]],"2":[[496,1,1],[175,2,1],[10,7,1],[115,0,1],[565,4,1],[94,10,1],[427,11,1],[426,23,2],[411,13,1],[165,9,1],[491,1,1]],"3":[[496,6,1],[469,7,1],[504,12,1],[115,4,1],[565,0,1],[94,2,1],[427,8,1],[426,2,1],[124,1,1],[411,9,2],[165,1,1]],"4":[[496,7,1],[469,2,1],[504,6,1],[115,11,1],[10,1,1],[565,4,1],[94,15,1],[426,2,1],[124,17,1],[411,9,1],[165,12,2]],"5":[[467,2,1],[469,2,1],[115,6,1],[31,1,1],[236,3,1],[453,9,1],[427,2,1],[426,2,1],[124,14,1],[411,6,2],[491,1,1]],"6":[[467,2,1],[469,1,1],[31,4,1],[115,15,1],[10,5,1],[453,2,1],[426,1,1],[124,6,1],[236,13,1],[411,6,2],[165,12,1]],"7":[[496,2,1],[31,9,1],[115,6,1],[10,6,1],[453,2,1],[397,1,1],[124,5,1],[236,2,1],[12,3,1],[411,13,3],[165,2,1]],"8":[[467,2,1],[469,8,1],[10,10,1],[31,14,1],[175,2,1],[115,1,1],[124,0,1],[453,8,1],[236,2,1],[40,1,1],[411,8,2]],"9":[[496,6,1],[469,1,1],[31,10,1],[175,4,1],[124,2,1],[236,4,1],[453,2,1],[68,3,1],[40,9,1],[411,2,2],[249,9,1]],"10":[[496,2,1],[566,3,1],[115,6,1],[31,8,1],[453,2,1],[124,10,1],[236,9,1],[68,3,1],[40,2,1],[411,2,2],[249,16,1]],"11":[[496,7,1],[566,8,1],[115,1,1],[31,1,1],[124,4,1],[236,2,1],[68,8,1],[40,5,1],[411,2,2],[166,2,1],[249,2,1]],"12":[[496,6,1],[112,7,1],[115,2,1],[566,4,1],[40,2,1],[68,10,1],[124,2,1],[453,9,1],[411,9,1],[249,2,1],[166,2,2]],"13":[[496,3,1],[115,5,1],[112,0,1],[175,8,1],[124,3,1],[366,10,1],[453,15,1],[68,1,1],[40,2,1],[411,8,2],[166,2,1]],"14":[[467,6,1],[566,1,1],[115,6,1],[60,1,1],[68,2,1],[124,3,1],[453,2,1],[366,2,1],[411,6,2],[166,1,1],[249,8,1]],"15":[[496,0,1],[115,2,1],[566,2,1],[60,8,1],[124,10,1],[366,3,1],[453,3,2],[68,2,1],[411,6,1],[166,20,1],[249,2,1]],"16":[[467,0,1],[566,10,1],[115,0,1],[60,5,1],[68,3,1],[124,0,1],[453,18,1],[366,6,1],[40,0,1],[411,13,2],[249,0,1],[496,2,1],[175,2,1],[504,0,1],[346,11,1]]},"780167":{"1":[[496,2,1],[8,9,1],[423,1,1],[391,9,1],[427,2,1],[426,2,2],[368,8,1],[542,2,1],[411,2,1],[346,1,1],[165,11,1]],"2":[[496,1,1],[8,11,1],[423,2,1],[391,5,1],[427,11,1],[426,23,2],[368,4,1],[542,3,1],[411,13,1],[346,8,1],[165,9,1]],"3":[[109,3,1],[8,2,1],[423,4,1],[391,8,1],[427,8,1],[426,2,1],[368,3,1],[124,1,1],[411,9,3],[346,1,1],[165,1,1]],"4":[[109,8,1],[8,6,1],[391,11,1],[31,6,1],[427,2,1],[154,5,2],[368,3,1],[124,17,1],[480,8,1],[411,9,1],[165,12,1],[496,7,1],[346,10,1],[259,1,1],[175,0,1]],"5":[[496,2,1],[8,1,1],[31,1,1],[391,4,1],[427,2,1],[154,2,1],[368,2,1],[480,2,1],[124,14,1],[411,6,2],[346,2,1]],"6":[[1,3,1],[8,9,1],[115,15,1],[305,1,1],[12,2,1],[40,9,1],[480,2,1],[124,6,1],[411,6,2],[165,12,1],[569,2,1]],"7":[[1,9,1],[8,6,1],[115,6,1],[334,5,1],[173,3,1],[12,3,1],[40,2,1],[124,5,1],[411,13,2],[165,2,1],[569,2,1]],"8":[[1,7,1],[8,1,1],[115,1,1],[334,9,1],[173,1,1],[154,-1,1],[94,2,1],[40,1,1],[480,2,1],[124,0,1],[411,8,2]],"9":[[1,5,1],[112,15,1],[115,9,1],[334,3,1],[154,8,1],[124,2,1],[480,2,1],[40,9,1],[94,3,1],[411,2,2],[166,9,1]],"10":[[1,6,1],[112,4,1],[115,6,1],[334,10,1],[8,6,1],[154,2,1],[124,10,1],[68,3,1],[40,2,1],[411,2,2],[166,11,1]],"11":[[1,1,1],[112,6,1],[115,1,1],[8,1,1],[154,2,1],[124,4,1],[68,8,1],[40,5,1],[94,1,1],[411,2,2],[166,2,1]],"12":[[109,2,1],[112,7,1],[115,2,1],[334,8,1],[154,2,1],[124,2,1],[40,2,1],[68,10,1],[411,9,1],[166,2,2],[379,2,1]],"13":[[109,10,1],[173,8,1],[115,5,1],[112,0,1],[154,2,1],[40,2,1],[68,1,1],[124,3,1],[411,8,2],[379,2,1],[166,2,1]],"14":[[1,3,1],[334,4,1],[115,6,1],[8,2,1],[366,2,1],[124,3,1],[183,8,1],[68,2,1],[411,6,2],[166,1,1],[379,2,1]],"15":[[1,2,1],[8,5,1],[115,2,1],[334,8,1],[366,3,1],[183,2,1],[40,10,1],[124,10,1],[411,6,2],[379,2,1],[166,20,1]],"16":[[1,0,1],[334,6,1],[115,0,1],[8,0,1],[366,6,1],[124,0,1],[68,3,1],[40,0,1],[411,13,2],[346,11,1],[379,2,1]]},"7689777":{"1":[[1,6,1],[8,9,1],[418,1,1],[334,6,1],[586,15,1],[426,2,1],[368,8,1],[557,6,1],[237,9,1],[411,2,2],[165,11,1]],"2":[[1,6,1],[173,8,1],[418,4,1],[334,4,1],[426,23,2],[368,4,1],[557,0,1],[237,4,1],[411,13,1],[165,9,1],[552,2,1]],"3":[[1,3,1],[8,2,1],[418,2,1],[334,4,1],[426,2,1],[368,3,1],[557,5,1],[124,1,1],[237,3,1],[411,9,2],[165,1,1]],"4":[[1,14,1],[8,6,1],[115,11,1],[334,7,1],[426,2,1],[368,3,1],[557,3,1],[124,17,1],[237,1,1],[411,9,1],[165,12,2]],"5":[[1,1,1],[8,1,1],[115,6,1],[334,6,1],[173,9,1],[426,2,1],[368,2,1],[557,2,1],[237,5,1],[124,14,1],[411,6,2]],"6":[[1,3,1],[8,9,1],[115,15,1],[334,2,1],[173,4,1],[426,1,2],[237,1,1],[124,6,1],[321,1,1],[411,6,1],[165,12,1]],"7":[[1,9,1],[8,6,1],[115,6,1],[334,5,1],[173,3,1],[426,1,2],[368,1,1],[237,5,1],[124,5,1],[411,13,1],[165,2,1]],"8":[[1,7,1],[8,1,1],[334,9,1],[173,1,1],[115,1,1],[277,4,1],[40,1,1],[68,10,1],[237,5,1],[124,0,1],[411,8,2]],"9":[[496,6,1],[277,1,1],[112,15,1],[334,3,1],[427,1,1],[40,9,1],[68,3,1],[124,2,1],[237,2,1],[411,2,2],[106,9,1]],"10":[[1,6,1],[31,8,1],[112,4,1],[334,10,1],[115,6,1],[427,2,1],[40,2,1],[68,3,1],[237,2,1],[411,2,2],[106,-2,1]],"11":[[1,1,1],[115,1,1],[334,2,1],[31,1,1],[112,6,1],[8,1,1],[427,1,1],[40,5,1],[68,8,1],[237,2,1],[411,2,2]],"12":[[1,2,1],[115,2,1],[334,8,1],[31,1,1],[112,7,1],[8,0,1],[427,1,1],[40,2,1],[68,10,1],[237,1,1],[411,9,2]],"13":[[1,2,1],[115,5,1],[334,1,1],[112,0,1],[124,3,1],[427,4,1],[40,2,1],[68,1,1],[237,6,1],[411,8,2],[106,0,1]],"14":[[1,3,1],[31,3,1],[334,4,1],[8,2,1],[115,6,1],[427,2,1],[40,3,1],[68,2,1],[237,1,1],[124,3,1],[411,6,2]],"15":[[1,2,1],[8,5,1],[115,2,1],[534,4,1],[427,6,1],[366,3,1],[453,3,1],[237,6,1],[346,2,1],[411,6,2],[106,2,1]],"16":[[1,0,1],[31,0,1],[112,3,1],[8,0,1],[115,0,1],[427,0,1],[366,6,1],[453,18,1],[237,3,1],[411,13,2],[106,5,1]]},"1439546":{"1":[[1,6,1],[142,0,1],[8,9,1],[88,13,1],[542,2,1],[427,2,1],[368,8,1],[557,6,2],[165,11,1],[552,2,1],[411,2,1]],"2":[[1,6,1],[8,11,1],[115,0,1],[88,2,1],[427,11,1],[368,4,1],[557,0,2],[542,3,1],[165,9,1],[552,2,1],[411,13,1]],"3":[[82,2,1],[8,2,1],[115,4,1],[88,1,1],[154,1,1],[12,2,1],[557,5,1],[565,0,1],[165,1,1],[346,1,1],[411,9,2]],"4":[[82,3,1],[8,6,1],[115,11,1],[88,1,1],[154,5,1],[12,8,1],[557,3,1],[565,4,1],[165,12,1],[346,10,1],[411,9,2]],"5":[[82,6,1],[8,1,1],[115,6,1],[88,6,1],[154,2,1],[12,2,1],[557,2,1],[124,14,1],[565,0,1],[346,2,2],[411,6,1]],"6":[[82,2,1],[115,15,1],[449,0,1],[8,9,1],[399,10,1],[12,2,2],[15,1,1],[124,6,1],[346,2,1],[411,6,1],[165,12,1]],"7":[[82,2,1],[449,4,1],[8,6,1],[115,6,1],[330,2,1],[12,3,2],[15,3,1],[124,5,1],[165,2,1],[346,9,1],[411,13,1]],"8":[[82,2,1],[8,1,1],[115,1,1],[449,5,1],[399,0,1],[13,3,1],[40,1,1],[124,0,1],[565,4,1],[346,2,1],[411,8,2]],"9":[[82,7,1],[8,6,1],[115,9,1],[5,5,1],[449,2,1],[399,1,1],[13,8,1],[40,9,1],[124,2,1],[346,2,1],[411,2,2]],"10":[[82,2,1],[8,6,1],[115,6,1],[5,6,1],[449,4,1],[399,9,1],[13,3,1],[40,2,1],[124,10,1],[346,2,1],[411,2,2]],"11":[[82,6,1],[8,1,1],[115,1,1],[5,1,1],[449,1,1],[399,1,1],[13,3,1],[40,5,1],[124,4,1],[346,9,1],[411,2,2]],"12":[[82,7,1],[8,0,1],[115,2,1],[5,6,1],[449,10,1],[330,5,1],[565,3,1],[40,2,1],[124,2,1],[346,7,1],[411,9,2]],"13":[[82,3,1],[449,3,1],[115,5,1],[5,1,1],[565,2,1],[13,1,1],[40,2,1],[124,3,1],[165,0,1],[346,2,1],[411,8,2]],"14":[[82,5,1],[8,2,1],[115,6,1],[5,2,1],[449,2,1],[399,1,1],[13,7,1],[40,3,1],[124,3,1],[346,13,1],[411,6,2]],"15":[[82,11,1],[8,5,1],[115,2,1],[449,9,1],[399,1,1],[13,2,1],[40,10,1],[124,10,1],[565,5,1],[346,2,1],[411,6,2]],"16":[[82,-4,1],[115,0,1],[5,0,1],[8,0,1],[399,3,1],[13,0,1],[40,0,1],[124,0,1],[346,11,1],[411,13,2],[165,0,1]]},"2963978":{"1":[[412,1,1],[229,6,1],[498,3,1],[534,2,1],[427,2,1],[426,2,1],[557,6,1],[12,9,2],[15,11,1],[165,11,1],[379,2,1]],"2":[[412,2,1],[229,12,1],[534,6,1],[498,0,1],[427,11,1],[426,23,1],[557,0,1],[15,3,1],[12,11,2],[379,8,1],[165,9,1]],"3":[[412,2,1],[229,3,1],[534,1,1],[388,8,1],[427,8,1],[426,2,1],[557,5,1],[15,10,1],[12,2,1],[346,1,1],[379,13,2]],"4":[[496,7,1],[229,8,1],[388,6,1],[151,0,1],[427,2,1],[426,2,1],[12,8,1],[15,3,1],[557,3,1],[165,12,1],[379,2,2]],"5":[[496,2,1],[229,14,1],[151,0,1],[388,4,1],[427,2,1],[480,2,1],[15,2,1],[12,2,1],[557,2,1],[346,2,2],[379,8,1]],"6":[[1,3,1],[229,3,1],[449,0,1],[8,9,1],[427,8,1],[12,2,2],[40,9,1],[268,2,1],[464,2,1],[165,12,1],[569,2,1]],"7":[[1,9,1],[330,2,1],[8,6,1],[112,4,1],[427,8,1],[12,3,2],[40,2,1],[268,2,1],[464,1,1],[165,2,1],[569,2,1]],"8":[[1,7,1],[8,1,2],[330,5,1],[112,7,1],[362,8,1],[427,2,1],[268,6,1],[40,1,1],[13,3,1],[464,1,1],[569,2,1]],"9":[[1,5,1],[330,1,1],[8,6,2],[112,15,1],[362,2,1],[427,1,1],[13,8,1],[68,3,1],[268,2,1],[98,5,1],[464,1,1]],"10":[[1,6,1],[229,2,1],[8,6,2],[112,4,1],[362,4,1],[427,2,1],[13,3,1],[68,3,1],[268,3,1],[98,2,1],[569,2,1]],"11":[[1,1,1],[330,4,1],[8,1,1],[112,6,1],[362,6,1],[13,3,1],[268,2,1],[98,10,1],[379,5,2],[346,9,1],[569,1,1],[350,7,1],[427,1,1],[229,-4,1],[68,8,1]],"12":[[1,2,1],[8,0,1],[330,5,1],[362,4,1],[112,7,1],[268,6,1],[68,10,1],[427,1,1],[379,2,2],[79,7,1],[346,7,1]],"13":[[1,2,1],[499,1,1],[362,4,1],[112,0,1],[98,2,1],[427,4,1],[68,1,1],[13,1,1],[379,2,2],[79,2,1],[346,2,1]],"14":[[1,3,1],[8,2,1],[362,1,1],[330,2,1],[453,2,1],[427,2,1],[13,7,1],[68,2,1],[379,2,2],[346,13,1],[79,2,1]],"15":[[109,2,1],[499,0,1],[8,5,1],[330,6,1],[362,8,1],[68,2,1],[427,6,2],[453,3,1],[13,2,1],[379,2,1],[346,2,1]],"16":[[109,0,1],[362,3,1],[330,7,1],[8,0,1],[68,3,1],[453,18,1],[15,0,2],[13,0,1],[79,2,1],[379,2,1],[346,11,1]]},"4312209":{"1":[[529,1,1],[329,6,1],[473,5,1],[502,3,1],[532,0,1],[418,1,1],[368,8,1],[426,2,1],[427,2,1],[411,2,2],[165,11,1],[496,2,1],[338,5,1],[565,14,1],[346,1,1]],"2":[[28,2,1],[391,5,1],[31,1,1],[387,2,1],[565,4,1],[154,7,1],[15,3,1],[557,0,1],[40,5,1],[411,13,2],[165,9,1]],"3":[[597,10,1],[4,2,1],[449,4,1],[88,1,1],[565,0,1],[367,11,1],[399,3,1],[377,3,1],[398,1,1],[411,9,2],[379,13,1]],"4":[[28,2,1],[391,11,1],[31,6,1],[387,1,1],[115,11,1],[154,5,2],[15,3,1],[557,3,1],[40,8,1],[411,9,1],[165,12,1]],"5":[[1,1,1],[391,4,1],[31,1,1],[115,6,1],[387,1,1],[40,2,1],[15,2,1],[94,9,1],[154,2,1],[565,0,1],[411,6,2]],"6":[[1,3,1],[391,4,1],[31,4,1],[115,15,1],[387,5,1],[154,8,1],[15,1,1],[40,9,1],[125,4,1],[411,6,2],[165,12,1]],"7":[[1,9,1],[391,0,1],[31,9,1],[115,6,1],[8,6,1],[154,2,1],[124,5,1],[40,2,1],[565,1,1],[411,13,3],[165,2,1]],"8":[[1,7,1],[391,1,1],[31,14,1],[115,1,1],[87,2,1],[8,1,1],[40,1,1],[154,-1,1],[565,4,1],[94,2,1],[411,8,2]],"9":[[1,5,1],[448,1,1],[31,10,1],[8,6,1],[87,8,1],[154,8,1],[40,9,1],[565,3,1],[94,3,1],[411,2,2],[379,2,1]],"10":[[1,6,1],[448,4,1],[31,8,1],[8,6,1],[87,2,1],[115,6,1],[154,2,1],[40,2,1],[124,10,1],[411,2,2],[379,8,1]],"11":[[1,1,1],[448,2,1],[31,1,1],[115,1,1],[87,6,1],[8,1,1],[40,5,1],[124,4,1],[154,2,1],[411,2,2],[249,2,1]],"12":[[1,2,1],[448,6,1],[31,1,1],[115,2,1],[87,14,1],[8,0,1],[40,2,1],[124,2,1],[154,2,2],[369,1,1],[411,9,1]],"13":[[1,2,1],[448,4,1],[115,5,1],[87,2,1],[68,1,1],[40,2,1],[124,3,1],[369,2,1],[154,2,1],[411,8,2],[249,5,1]],"14":[[1,3,1],[448,1,1],[31,3,1],[8,2,1],[115,6,1],[369,1,1],[453,2,1],[68,2,1],[124,3,1],[411,6,2],[79,2,1]],"15":[[496,0,1],[4,2,1],[115,2,1],[8,5,1],[40,10,1],[124,10,1],[369,1,1],[453,3,1],[249,2,1],[411,6,2],[79,2,1]],"16":[[109,0,1],[4,0,1],[31,0,1],[8,0,1],[115,0,1],[68,3,1],[40,0,1],[366,6,1],[124,0,1],[411,13,2],[79,2,1]]},"4291449":{"1":[[412,1,1],[142,0,1],[201,0,1],[8,9,1],[12,9,1],[427,2,1],[368,8,1],[397,2,1],[165,11,2],[346,1,1],[379,2,1]],"2":[[412,2,1],[142,1,1],[499,1,1],[8,11,1],[12,11,1],[368,4,1],[397,5,1],[427,11,1],[165,9,2],[379,8,1],[346,8,1]],"3":[[198,2,1],[230,3,1],[10,2,1],[8,2,1],[12,2,1],[368,3,1],[397,6,1],[427,8,1],[67,2,1],[165,1,1],[379,13,3]],"4":[[412,2,1],[469,2,1],[10,1,1],[8,6,1],[12,8,1],[368,3,1],[67,2,1],[397,3,1],[165,12,2],[346,10,1],[379,2,1]],"5":[[412,4,1],[469,2,1],[230,8,1],[8,1,1],[201,2,1],[12,2,1],[368,2,1],[397,17,1],[67,2,1],[379,8,1],[346,2,2]],"6":[[412,2,1],[201,1,1],[230,3,1],[8,9,1],[12,2,1],[154,8,1],[124,6,1],[67,2,1],[397,3,1],[346,2,1],[165,12,2]],"7":[[412,3,1],[469,3,1],[230,1,1],[8,6,1],[12,3,1],[154,2,1],[124,5,1],[94,0,1],[397,1,1],[346,9,2],[165,2,1]],"8":[[412,1,1],[469,8,1],[10,10,1],[8,1,1],[201,7,1],[124,0,1],[154,-1,1],[94,2,1],[399,0,1],[346,2,1],[379,9,2]],"9":[[198,3,1],[469,1,1],[230,9,1],[8,6,1],[627,1,1],[124,2,1],[154,8,2],[94,3,1],[399,1,1],[346,2,1],[379,2,1]],"10":[[412,1,1],[469,2,1],[230,3,1],[8,6,1],[154,2,1],[124,10,1],[94,1,1],[399,9,1],[627,5,2],[346,2,1],[379,8,1]],"11":[[198,2,1],[201,0,1],[230,2,1],[8,1,1],[154,2,1],[124,4,1],[94,1,1],[627,5,1],[53,1,1],[166,2,2],[379,5,1]],"12":[[198,1,1],[469,1,1],[230,4,1],[8,0,1],[627,2,1],[124,2,2],[154,2,1],[53,9,1],[166,2,1],[346,7,1],[379,2,1]],"13":[[412,1,1],[469,2,1],[230,3,1],[201,4,1],[69,3,1],[268,2,1],[627,7,1],[53,2,1],[166,2,1],[379,2,2],[346,2,1]],"14":[[82,5,1],[469,6,1],[8,2,1],[230,6,1],[627,-2,1],[69,1,2],[268,1,1],[53,1,1],[166,1,1],[346,13,1],[379,2,1]],"15":[[82,11,1],[230,3,1],[469,1,1],[8,5,1],[69,2,1],[124,10,1],[53,11,1],[366,3,1],[166,20,2],[379,2,1],[346,2,1]],"16":[[82,-4,1],[230,0,1],[469,0,1],[10,0,1],[69,1,1],[124,0,1],[53,0,1],[366,6,2],[166,0,1],[379,2,1],[346,11,1],[198,0,1],[453,18,1],[201,0,1],[8,0,1]]},"1389473":{"1":[[109,6,1],[11,6,1],[418,1,1],[8,9,1],[368,8,1],[426,2,2],[557,6,1],[237,9,1],[411,2,1],[165,11,1],[346,1,1]],"2":[[496,1,1],[11,6,1],[418,4,1],[8,11,1],[368,4,1],[426,23,2],[557,0,1],[237,4,1],[411,13,1],[165,9,1],[346,8,1],[109,0,1],[112,1,1],[124,13,1],[173,8,1]],"3":[[109,3,1],[115,4,1],[418,2,1],[8,2,1],[368,3,1],[426,2,1],[557,5,1],[565,0,1],[124,1,1],[411,9,3],[165,1,1]],"4":[[109,8,1],[449,0,1],[469,2,1],[8,6,1],[12,8,1],[154,5,2],[40,8,1],[124,17,1],[411,9,1],[165,12,1],[464,2,1]],"5":[[572,6,1],[449,13,1],[469,2,1],[8,1,1],[334,6,1],[154,2,1],[12,2,1],[480,2,1],[124,14,1],[411,6,2],[464,0,1]],"6":[[572,2,1],[449,0,1],[115,15,1],[8,9,1],[12,2,2],[154,8,1],[480,2,1],[124,6,1],[411,6,1],[464,2,1],[165,12,1]],"7":[[109,6,1],[449,4,1],[115,6,2],[8,6,1],[334,5,1],[154,2,1],[124,5,1],[290,1,1],[464,1,1],[411,13,1],[165,2,1]],"8":[[572,3,1],[115,1,1],[8,1,1],[334,9,1],[449,5,1],[154,-1,1],[124,0,1],[399,0,1],[480,2,1],[411,8,2],[346,2,1]],"9":[[572,1,1],[449,2,1],[31,10,1],[60,6,1],[68,3,1],[45,0,1],[40,9,1],[400,2,1],[411,2,2],[166,9,1],[379,2,1]],"10":[[1,6,1],[334,10,1],[115,6,2],[8,6,1],[399,9,1],[154,2,1],[124,10,1],[480,5,1],[411,2,1],[249,16,1],[346,2,1]],"11":[[1,1,1],[334,2,1],[115,1,1],[8,1,1],[399,1,1],[154,2,1],[124,4,1],[480,2,1],[411,2,2],[249,2,1],[166,2,1]],"12":[[572,1,1],[334,8,1],[115,2,2],[8,0,1],[366,7,1],[154,2,1],[124,2,1],[480,13,1],[411,9,1],[249,2,1],[166,2,1]],"13":[[1,2,1],[449,3,1],[115,5,1],[112,0,1],[124,3,1],[154,2,1],[366,10,1],[480,8,1],[411,8,2],[249,5,1],[166,2,1]],"14":[[1,3,1],[449,2,1],[115,6,1],[8,2,1],[334,4,1],[366,2,1],[453,2,2],[480,3,1],[411,6,1],[249,8,1],[166,1,1]],"15":[[1,2,1],[449,9,1],[115,2,1],[8,5,1],[124,10,1],[453,3,1],[366,3,1],[480,2,1],[411,6,2],[249,2,1],[106,2,1]],"16":[[1,0,1],[449,7,1],[115,0,1],[8,0,1],[334,6,1],[366,6,1],[453,18,1],[40,0,1],[124,0,1],[411,13,2],[106,5,1]]},"2345898":{"1":[[226,7,1],[358,0,1],[469,2,1],[387,2,1],[368,8,1],[40,8,1],[480,2,1],[12,9,2],[397,2,1],[379,2,1],[491,2,1]],"2":[[226,3,1],[358,1,1],[469,6,1],[387,2,1],[368,4,1],[40,5,1],[480,13,1],[12,11,2],[397,5,1],[379,8,1],[491,1,1]],"3":[[226,1,1],[358,5,1],[31,4,1],[32,6,1],[368,3,1],[40,6,1],[480,3,1],[12,2,2],[397,6,1],[464,1,1],[379,13,1]],"4":[[226,6,1],[142,1,1],[31,6,1],[391,11,1],[397,3,1],[368,3,1],[40,8,1],[480,8,1],[12,8,1],[379,2,3],[464,2,1]],"5":[[226,8,1],[504,8,1],[31,1,1],[391,4,1],[368,2,1],[40,2,1],[480,2,1],[397,17,1],[464,0,1],[379,8,2],[491,1,1]],"6":[[412,2,1],[31,4,1],[504,8,1],[391,4,1],[368,0,1],[40,9,2],[480,2,1],[12,2,1],[397,3,1],[464,2,1],[379,0,1]],"7":[[109,6,1],[330,2,1],[8,6,1],[391,0,1],[154,2,1],[455,4,1],[124,5,1],[40,2,1],[12,3,1],[165,2,1],[411,13,2]],"8":[[109,2,1],[330,5,1],[8,1,1],[391,1,1],[173,1,1],[124,0,1],[40,1,2],[154,-1,1],[94,2,1],[455,5,1],[411,8,1]],"9":[[109,11,1],[330,1,1],[4,6,1],[391,2,1],[455,3,1],[154,8,1],[124,2,1],[40,9,1],[94,3,2],[379,2,1],[411,2,1]],"10":[[109,6,1],[330,7,1],[4,8,1],[391,0,1],[455,1,1],[154,2,1],[124,10,1],[40,2,1],[94,1,2],[379,8,1],[411,2,1]],"11":[[109,2,1],[330,4,1],[4,1,1],[391,1,1],[256,4,1],[127,3,1],[40,5,1],[68,8,1],[94,1,1],[411,2,2],[379,5,1]],"12":[[385,7,1],[334,8,1],[504,1,1],[115,2,1],[53,9,1],[68,10,1],[426,4,2],[336,3,1],[79,7,1],[379,2,1],[166,2,1]],"13":[[109,10,1],[173,8,1],[4,2,1],[391,8,1],[53,2,1],[68,1,1],[127,3,1],[40,2,1],[94,2,1],[379,2,1],[411,8,2]],"14":[[109,9,1],[173,1,1],[391,1,1],[330,2,1],[4,10,1],[453,2,1],[53,1,1],[68,2,1],[40,3,1],[379,2,1],[411,6,2]],"15":[[109,2,1],[173,1,1],[391,3,1],[256,2,1],[4,2,1],[453,3,1],[53,11,1],[127,11,1],[40,10,1],[379,2,1],[411,6,2]],"16":[[109,0,1],[173,4,1],[391,5,1],[256,1,1],[4,0,1],[453,18,1],[53,0,1],[127,0,1],[40,0,1],[379,2,1],[411,13,2],[385,6,1],[68,3,1],[330,7,1],[138,0,1]]},"1189302":{"1":[[412,1,1],[388,10,1],[11,6,1],[539,1,1],[426,2,1],[488,2,1],[40,8,1],[368,8,1],[455,2,1],[411,2,2],[106,0,1]],"2":[[412,2,1],[388,2,1],[11,6,1],[204,0,1],[426,23,1],[488,0,1],[40,5,1],[368,4,1],[455,2,1],[411,13,2],[106,2,1]],"3":[[412,2,1],[388,8,1],[11,0,1],[204,15,1],[455,5,1],[426,2,1],[260,0,1],[40,6,1],[368,3,1],[411,9,2],[106,2,1]],"4":[[412,2,1],[388,6,1],[11,0,1],[204,1,1],[455,3,1],[426,2,1],[260,1,1],[40,8,2],[368,3,1],[411,9,1],[106,1,1]],"5":[[496,2,1],[305,2,1],[391,4,1],[4,1,1],[31,1,1],[565,0,1],[94,9,1],[12,2,1],[40,2,1],[411,6,2],[346,2,1]],"6":[[496,3,1],[305,1,1],[391,4,1],[4,2,1],[31,4,1],[565,1,1],[94,1,1],[12,2,2],[40,9,1],[124,6,1],[411,6,1]],"7":[[496,2,1],[391,0,1],[4,8,1],[31,9,1],[279,2,1],[565,1,1],[12,3,1],[40,2,1],[124,5,1],[346,9,1],[411,13,3]],"8":[[496,9,1],[4,17,1],[31,14,1],[279,4,1],[94,2,1],[565,4,1],[40,1,1],[124,0,1],[106,5,2],[346,2,1],[411,8,1]],"9":[[496,6,1],[4,6,1],[31,10,1],[279,2,1],[94,3,1],[565,3,1],[40,9,1],[400,2,1],[106,9,2],[346,2,1],[411,2,1]],"10":[[496,2,1],[4,8,1],[31,8,1],[391,0,1],[94,1,1],[124,10,1],[40,2,1],[400,2,1],[106,-2,1],[346,2,1],[411,2,2]],"11":[[496,7,1],[4,1,1],[31,1,1],[504,0,1],[94,1,1],[124,4,1],[40,5,1],[400,2,1],[565,1,1],[166,2,1],[411,2,2]],"12":[[496,6,1],[4,1,1],[31,1,1],[504,1,1],[279,3,1],[124,2,1],[40,2,1],[400,2,1],[346,7,1],[166,2,2],[411,9,1]],"13":[[496,3,1],[305,1,1],[4,2,1],[504,5,1],[565,2,1],[400,6,1],[40,2,2],[124,3,1],[411,8,1],[166,2,1],[346,2,1]],"14":[[496,3,1],[4,10,1],[334,4,1],[504,9,1],[236,10,1],[124,3,1],[453,2,1],[400,1,1],[346,13,2],[166,1,1],[411,6,1]],"15":[[496,0,1],[4,2,1],[88,6,1],[504,4,1],[236,2,1],[124,10,1],[453,3,1],[400,5,1],[94,0,1],[166,20,2],[411,6,1]],"16":[[496,2,1],[4,0,1],[334,6,1],[504,0,1],[236,0,1],[124,0,1],[453,18,1],[400,3,1],[346,11,1],[166,0,1],[411,13,2]]}}}</script>
   <!-- FPL_DATA_END -->
 
   <script>
@@ -913,7 +1058,47 @@
       const windowButtons = [...document.querySelectorAll('.segmented button[data-window]')];
       const stabModeBtns = [...document.querySelectorAll('button[data-stab-mode]')];
       const stabSortBtns = [...document.querySelectorAll('button[data-stab-sort]')];
+      const pSortBtns = [...document.querySelectorAll('button[data-psort]')];
+      const pGroupBtns = [...document.querySelectorAll('button[data-pgroup]')];
+      const tooltipEl = document.getElementById('seg-tooltip');
 
+      // Tabs setup (Modern Web Guidance: focusgroup + fallback, hidden="until-found" + beforematch)
+      const tablist = document.querySelector('[role="tablist"]');
+      const tabs = [...tablist.querySelectorAll('[role="tab"]')];
+      const panels = [document.getElementById('panel-teams'), document.getElementById('panel-players')];
+      const hasFocusGroup = Object.hasOwn(HTMLElement.prototype, 'focusGroup');
+
+      function activateTab(idx, moveFocus = false) {
+        tabs.forEach((tab, i) => {
+          const active = i === idx;
+          tab.setAttribute('aria-selected', String(active));
+          tab.toggleAttribute('focusgroupstart', active);
+          if (!hasFocusGroup) tab.tabIndex = active ? 0 : -1;
+          if (active) panels[i].removeAttribute('hidden');
+          else panels[i].hidden = 'until-found';
+        });
+        if (moveFocus) tabs[idx].focus();
+      }
+
+      tabs.forEach((tab, i) => {
+        if (!hasFocusGroup) tab.tabIndex = i === 0 ? 0 : -1;
+        tab.addEventListener('click', () => activateTab(i));
+        tab.addEventListener('focus', () => activateTab(i));
+        if (!hasFocusGroup) {
+          tab.addEventListener('keydown', e => {
+            if (e.key === 'ArrowRight') { e.preventDefault(); activateTab((i + 1) % tabs.length, true); }
+            else if (e.key === 'ArrowLeft') { e.preventDefault(); activateTab((i - 1 + tabs.length) % tabs.length, true); }
+            else if (e.key === 'Home') { e.preventDefault(); activateTab(0, true); }
+            else if (e.key === 'End') { e.preventDefault(); activateTab(tabs.length - 1, true); }
+          });
+        }
+      });
+
+      panels.forEach((panel, i) => {
+        panel.addEventListener('beforematch', () => activateTab(i));
+      });
+
+      // Inject sort SVG icons into sortable table headers
       const SORT_SVG = '<svg class="sort-icon" viewBox="0 0 12 12" fill="none" aria-hidden="true">' +
         '<path class="arrow-up" d="M6 2L9 5H3L6 2Z" fill="currentColor"/>' +
         '<path class="arrow-down" d="M6 10L3 7H9L6 10Z" fill="currentColor"/>' +
@@ -937,16 +1122,27 @@
       const teamMeta = new Map(DATA.standings.map(s => [s.entry, s]));
       const rowByEntry = new Map();
 
+      // Curated distinct high-contrast palette for top league scorers
+      const PALETTE = [
+        '#2563eb', '#059669', '#d97706', '#7c3aed', '#e11d48', '#0891b2',
+        '#ea580c', '#4f46e5', '#0d9488', '#db2777', '#65a30d', '#0284c7',
+        '#c026d3', '#b45309', '#16a34a', '#9333ea', '#dc2626', '#0f766e',
+        '#ca8a04', '#3b82f6'
+      ];
+
       let activeWindow = 'all';
       let includeLive = false;
       let stabMode = 'for';
       let stabSort = 'steady';
+      let pSort = 'total';
+      let pGroup = 'top10';
+      let highlightPlayerId = null;
       let selectedEntry = HIGHLIGHT_ID;
       let latestMetrics = new Map();
       let latestRanked = [];
       let latestLeagueAvg = 0;
+      let latestPlayerSummary = null;
 
-      // Build stable <tr> nodes once so sorting/filtering moves existing DOM rows
       for (const s of DATA.standings) {
         const tr = document.createElement('tr');
         tr.dataset.entry = String(s.entry);
@@ -969,8 +1165,7 @@
       function sampleSD(vals) {
         if (vals.length < 2) return 0;
         const m = vals.reduce((a, b) => a + b, 0) / vals.length;
-        const v = vals.reduce((acc, x) => acc + (x - m) ** 2, 0) / (vals.length - 1);
-        return Math.sqrt(v);
+        return Math.sqrt(vals.reduce((acc, x) => acc + (x - m) ** 2, 0) / (vals.length - 1));
       }
 
       function activeGWs() {
@@ -1074,6 +1269,80 @@
         return { stats, ranked, gws, leagueAvg };
       }
 
+      function computePlayerData(gws, ranked) {
+        const rankMap = new Map(ranked.map(r => [r.entry, r.rank]));
+        const leagueTotals = new Map();
+        const teamRows = [];
+
+        for (const s of DATA.standings) {
+          const eid = String(s.entry);
+          const gwPicks = DATA.picks?.[eid] || {};
+          const byPlayer = new Map();
+          const tcEvents = [];
+
+          for (const gw of gws) {
+            const list = gwPicks[String(gw)] || [];
+            for (const [el, pts, mult] of list) {
+              const pid = String(el);
+              let rec = byPlayer.get(pid);
+              if (!rec) {
+                const meta = DATA.players?.[pid] || [pid, '', ''];
+                rec = { id: pid, name: meta[0], club: meta[1], pos: meta[2], base: 0, cap: 0, total: 0, apps: 0, cCount: 0, tcCount: 0, tcDetails: [] };
+                byPlayer.set(pid, rec);
+              }
+              const capBonus = mult > 1 ? pts * (mult - 1) : 0;
+              rec.base += pts;
+              rec.cap += capBonus;
+              rec.total += pts + capBonus;
+              rec.apps += 1;
+              if (mult === 2) rec.cCount += 1;
+              else if (mult === 3) {
+                rec.tcCount += 1;
+                rec.tcDetails.push({ gw, bonus: capBonus, base: pts });
+                tcEvents.push({ gw, player: rec.name, bonus: capBonus, base: pts });
+              }
+              leagueTotals.set(pid, (leagueTotals.get(pid) || 0) + pts + capBonus);
+            }
+          }
+
+          const playersList = [...byPlayer.values()].sort((a, b) => (b.total - a.total) || (b.base - a.base));
+          const grossTotal = playersList.reduce((acc, p) => acc + p.total, 0);
+          const captTotal = playersList.reduce((acc, p) => acc + p.cap, 0);
+          const topShare = grossTotal > 0 && playersList.length ? (playersList[0].total / grossTotal) * 100 : 0;
+
+          teamRows.push({
+            entry: s.entry,
+            team: s.team,
+            manager: s.manager,
+            rank: rankMap.get(s.entry) || s.rank,
+            players: playersList,
+            grossTotal,
+            captTotal,
+            tcEvents,
+            topPlayer: playersList[0] || null,
+            topShare,
+          });
+        }
+
+        // Assign deterministic colors ranked by league-wide total points
+        const sortedLeaguePlayers = [...leagueTotals.entries()].sort((a, b) => b[1] - a[1]);
+        const colorMap = new Map();
+        sortedLeaguePlayers.forEach(([pid], i) => {
+          if (i < PALETTE.length) colorMap.set(pid, PALETTE[i]);
+          else {
+            const hue = (i * 137.508) % 360;
+            colorMap.set(pid, `hsl(${Math.round(hue)}, 55%, 48%)`);
+          }
+        });
+
+        const topLegend = sortedLeaguePlayers.slice(0, 12).map(([pid, tot]) => {
+          const meta = DATA.players?.[pid] || [pid, '', ''];
+          return { id: pid, name: meta[0], club: meta[1], tot, color: colorMap.get(pid) };
+        });
+
+        return { teamRows, colorMap, topLegend };
+      }
+
       const fmtSigned = (v, dec = 1) => (v > 0 ? `+${v.toFixed(dec)}` : v.toFixed(dec));
       const escapeHtml = str => String(str).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -1164,6 +1433,10 @@
         renderWhiskerChart(ranked, leagueAvg);
         renderScatter(ranked, leagueAvg);
         renderInspector(selectedEntry);
+
+        // Players tab
+        latestPlayerSummary = computePlayerData(gws, ranked);
+        renderPlayersTab();
       }
 
       function renderKPIs(ranked) {
@@ -1196,6 +1469,216 @@
         }
       }
 
+      function renderPlayersTab() {
+        if (!latestPlayerSummary) return;
+        const { teamRows, colorMap, topLegend } = latestPlayerSummary;
+
+        // Player KPIs
+        const bestCapt = [...teamRows].sort((a, b) => b.captTotal - a.captTotal)[0];
+        const biggestCarry = [...teamRows].filter(t => t.topPlayer).sort((a, b) => b.topPlayer.total - a.topPlayer.total)[0];
+        const mostBalanced = [...teamRows].filter(t => t.topPlayer).sort((a, b) => a.topShare - b.topShare)[0];
+        const allTCs = teamRows.flatMap(t => t.tcEvents.map(tc => ({ ...tc, team: t.team, manager: t.manager, entry: t.entry })));
+        allTCs.sort((a, b) => b.bonus - a.bonus);
+        const bestTC = allTCs[0];
+
+        const pCards = [
+          { label: 'Captaincy King', entry: bestCapt.entry, team: bestCapt.team, mgr: bestCapt.manager, pill: `+${bestCapt.captTotal} pts`, cls: 'good', sub: bestCapt.tcEvents.length ? `Incl. TC +${bestCapt.tcEvents.reduce((a, x) => a + x.bonus, 0)}` : 'No TC used yet' },
+          { label: 'Biggest Single Carry', entry: biggestCarry.entry, team: biggestCarry.team, mgr: biggestCarry.topPlayer.name, pill: `${biggestCarry.topPlayer.total} pts`, cls: 'accent', sub: `${biggestCarry.topPlayer.base} base + ${biggestCarry.topPlayer.cap} capt` },
+          bestTC
+            ? { label: 'Best Triple Captain', entry: bestTC.entry, team: bestTC.team, mgr: `${bestTC.player} · GW${bestTC.gw}`, pill: `+${bestTC.bonus} TC`, cls: 'warn', sub: `${bestTC.base}×3 = ${bestTC.base * 3} pts` }
+            : { label: 'Triple Captain', entry: HIGHLIGHT_ID, team: 'None used', mgr: 'In this window', pill: '0 TCs', cls: 'neutral', sub: 'Switch to All GWs' },
+          { label: 'Most Balanced Squad', entry: mostBalanced.entry, team: mostBalanced.team, mgr: mostBalanced.manager, pill: `${mostBalanced.topShare.toFixed(1)}% top`, cls: 'good', sub: `Led by ${mostBalanced.topPlayer.name} (${mostBalanced.topPlayer.total})` },
+        ];
+
+        const pKpiGrid = document.getElementById('player-kpi-grid');
+        pKpiGrid.innerHTML = pCards.map(c =>
+          `<button type="button" class="kpi-card" data-entry="${c.entry}">` +
+            `<div class="kpi-label"><span>${c.label}</span><span class="pill ${c.cls}">${c.pill}</span></div>` +
+            `<div class="kpi-team">${escapeHtml(c.team)}</div>` +
+            `<div class="kpi-sub"><span>${escapeHtml(c.mgr)}</span><span>${escapeHtml(c.sub)}</span></div>` +
+          `</button>`
+        ).join('');
+        for (const card of pKpiGrid.querySelectorAll('.kpi-card')) {
+          card.addEventListener('click', () => selectTeam(Number(card.dataset.entry)));
+        }
+
+        // Player highlight legend
+        const filterBar = document.getElementById('player-filter-bar');
+        filterBar.innerHTML =
+          '<span class="muted" style="font-size:12px;font-weight:600;margin-right:2px">Highlight player:</span>' +
+          topLegend.map(p =>
+            `<button type="button" class="player-chip" data-pid="${p.id}" aria-pressed="${highlightPlayerId === p.id}">` +
+              `<span class="swatch" style="background:${p.color}"></span>` +
+              `<span>${escapeHtml(p.name)}</span>` +
+            `</button>`
+          ).join('') +
+          (highlightPlayerId ? '<button type="button" class="player-chip" data-pid="">Clear</button>' : '');
+
+        for (const chip of filterBar.querySelectorAll('.player-chip')) {
+          chip.addEventListener('click', () => {
+            const pid = chip.dataset.pid || null;
+            highlightPlayerId = highlightPlayerId === pid ? null : pid;
+            renderPlayersTab();
+          });
+        }
+
+        // Sort teams for stacked bar chart
+        const rows = [...teamRows];
+        if (pSort === 'total') rows.sort((a, b) => (b.grossTotal - a.grossTotal) || (a.rank - b.rank));
+        else if (pSort === 'capt') rows.sort((a, b) => (b.captTotal - a.captTotal) || (b.grossTotal - a.grossTotal));
+        else rows.sort((a, b) => a.rank - b.rank);
+
+        const maxTotal = Math.max(1, ...rows.map(r => {
+          return r.players.reduce((acc, p) => acc + Math.max(0, p.base) + Math.max(0, p.cap), 0);
+        }));
+
+        const stackContainer = document.getElementById('stack-rows');
+        const segLookup = new Map();
+        let segUid = 0;
+
+        stackContainer.innerHTML = rows.map(row => {
+          const isYou = row.entry === HIGHLIGHT_ID;
+          const isSel = row.entry === selectedEntry;
+
+          let segments = row.players.filter(p => p.base > 0 || p.cap > 0);
+          if (pGroup === 'top10' && segments.length > 10) {
+            const top = segments.slice(0, 10);
+            const rest = segments.slice(10);
+            const other = {
+              id: '__other__',
+              name: `Other (${rest.length})`,
+              club: 'Squad',
+              pos: '',
+              base: rest.reduce((a, p) => a + Math.max(0, p.base), 0),
+              cap: rest.reduce((a, p) => a + Math.max(0, p.cap), 0),
+              total: rest.reduce((a, p) => a + p.total, 0),
+              apps: rest.reduce((a, p) => a + p.apps, 0),
+              cCount: rest.reduce((a, p) => a + p.cCount, 0),
+              tcCount: rest.reduce((a, p) => a + p.tcCount, 0),
+              tcDetails: rest.flatMap(p => p.tcDetails),
+              isOther: true,
+              otherContainsHighlighted: highlightPlayerId ? rest.some(p => p.id === highlightPlayerId) : false,
+            };
+            segments = [...top, other];
+          }
+
+          const segsHtml = segments.map(seg => {
+            const basePos = Math.max(0, seg.base);
+            const capPos = Math.max(0, seg.cap);
+            if (basePos === 0 && capPos === 0) return '';
+            const wBase = (basePos / maxTotal) * 100;
+            const wCap = (capPos / maxTotal) * 100;
+            const color = seg.isOther ? '#94a3b8' : (colorMap.get(seg.id) || '#64748b');
+            const dimmed = highlightPlayerId && seg.id !== highlightPlayerId && !seg.otherContainsHighlighted;
+            const uid = `s${++segUid}`;
+            segLookup.set(uid, { seg, color, team: row.team, teamTotal: row.grossTotal });
+            const showLbl = wBase >= 5.2 && !seg.isOther;
+            return `<div class="seg-group${dimmed ? ' is-dimmed' : ''}" data-seg="${uid}" style="--seg:${color};width:${(wBase + wCap).toFixed(3)}%">` +
+              (basePos > 0 ? `<div class="seg-base" style="width:${((wBase / (wBase + wCap)) * 100).toFixed(2)}%">${showLbl ? `<span class="seg-label">${escapeHtml(seg.name)}</span>` : ''}</div>` : '') +
+              (capPos > 0 ? `<div class="seg-cap" style="width:${((wCap / (wBase + wCap)) * 100).toFixed(2)}%"></div>` : '') +
+            `</div>`;
+          }).join('');
+
+          const tcSum = row.tcEvents.reduce((a, x) => a + x.bonus, 0);
+          const tcTip = row.tcEvents.map(x => `GW${x.gw} ${x.player}: +${x.bonus} TC bonus`).join(', ');
+          const tcBadge = row.tcEvents.length
+            ? `<span class="tc-pill" title="${escapeHtml(tcTip)}">TC +${tcSum}</span>`
+            : '';
+
+          return `<div class="stack-row${isYou ? ' is-you' : ''}${isSel ? ' is-selected' : ''}" data-entry="${row.entry}">` +
+            `<div class="stack-team">` +
+              `<div class="stack-team-top"><span class="rk">#${row.rank}</span><span class="nm">${escapeHtml(row.team)}</span>${isYou ? '<span class="you-tag">YOU</span>' : ''}</div>` +
+              `<div class="stack-team-mgr">${escapeHtml(row.manager)}</div>` +
+            `</div>` +
+            `<div class="stack-track">${segsHtml}</div>` +
+            `<div class="stack-capt">${tcBadge}<span class="stack-capt-val">+${row.captTotal}</span></div>` +
+            `<div class="stack-total">${row.grossTotal}</div>` +
+          `</div>`;
+        }).join('');
+
+        for (const rowEl of stackContainer.querySelectorAll('.stack-row')) {
+          rowEl.addEventListener('click', () => selectTeam(Number(rowEl.dataset.entry)));
+        }
+
+        for (const segEl of stackContainer.querySelectorAll('.seg-group')) {
+          const info = segLookup.get(segEl.dataset.seg);
+          segEl.addEventListener('mouseenter', e => showSegTooltip(e, info));
+          segEl.addEventListener('mousemove', positionTooltip);
+          segEl.addEventListener('mouseleave', hideSegTooltip);
+        }
+
+        renderPlayerBreakdown(selectedEntry);
+      }
+
+      function showSegTooltip(e, info) {
+        if (!info) return;
+        const { seg, color, team, teamTotal } = info;
+        const share = teamTotal > 0 ? ((seg.total / teamTotal) * 100).toFixed(1) : '0.0';
+        const tcStr = seg.tcDetails?.length
+          ? seg.tcDetails.map(d => `GW${d.gw} (+${d.bonus})`).join(', ')
+          : '';
+        tooltipEl.innerHTML =
+          `<div class="tt-head"><span class="tt-dot" style="background:${color}"></span><span>${escapeHtml(seg.name)}</span>` +
+          (seg.club ? `<span class="tt-muted" style="font-weight:500">${escapeHtml(seg.club)}${seg.pos ? ' · ' + seg.pos : ''}</span>` : '') +
+          `</div>` +
+          `<div class="tt-row"><span class="tt-muted">Team</span><span>${escapeHtml(team)}</span></div>` +
+          `<div class="tt-row"><span class="tt-muted">Base (1×)</span><span><strong>${seg.base}</strong> pts</span></div>` +
+          `<div class="tt-row"><span class="tt-muted">Captaincy bonus</span><span><strong>+${seg.cap}</strong> pts</span></div>` +
+          `<div class="tt-row"><span class="tt-muted">Total contribution</span><span><strong>${seg.total}</strong> (${share}%)</span></div>` +
+          `<div class="tt-row"><span class="tt-muted">Starts / C / TC</span><span>${seg.apps} / ${seg.cCount}× C / ${seg.tcCount}× TC</span></div>` +
+          (tcStr ? `<div class="tt-row"><span class="tt-muted">Triple Captain</span><span>${escapeHtml(tcStr)}</span></div>` : '');
+        tooltipEl.classList.add('visible');
+        positionTooltip(e);
+      }
+
+      function positionTooltip(e) {
+        const pad = 14;
+        let x = e.clientX + pad;
+        let y = e.clientY + pad;
+        const rect = tooltipEl.getBoundingClientRect();
+        if (x + rect.width > window.innerWidth - 10) x = e.clientX - rect.width - pad;
+        if (y + rect.height > window.innerHeight - 10) y = e.clientY - rect.height - pad;
+        tooltipEl.style.left = `${Math.max(8, x)}px`;
+        tooltipEl.style.top = `${Math.max(8, y)}px`;
+      }
+
+      function hideSegTooltip() {
+        tooltipEl.classList.remove('visible');
+      }
+
+      function renderPlayerBreakdown(entryId) {
+        if (!latestPlayerSummary) return;
+        const { teamRows, colorMap } = latestPlayerSummary;
+        const row = teamRows.find(r => r.entry === entryId) || teamRows[0];
+        if (!row) return;
+
+        document.getElementById('pb-title').textContent = `${row.team} · Player Breakdown`;
+        document.getElementById('pb-manager').textContent = `${row.manager} · +${row.captTotal} capt / ${row.grossTotal} gross`;
+
+        const maxP = Math.max(1, ...row.players.map(p => Math.max(0, p.base) + Math.max(0, p.cap)));
+        document.getElementById('pb-tbody').innerHTML = row.players.map(p => {
+          const col = colorMap.get(p.id) || '#64748b';
+          const share = row.grossTotal > 0 ? ((p.total / row.grossTotal) * 100).toFixed(1) : '0.0';
+          const wB = (Math.max(0, p.base) / maxP) * 100;
+          const wC = (Math.max(0, p.cap) / maxP) * 100;
+          const cStr = [p.cCount ? `${p.cCount}× C` : '', p.tcCount ? `${p.tcCount}× TC` : ''].filter(Boolean).join(' · ') || '—';
+          return `<tr>` +
+            `<td><span class="pb-player"><span class="pb-swatch" style="background:${col}"></span>${escapeHtml(p.name)}</span></td>` +
+            `<td class="muted">${escapeHtml(p.club)} · ${escapeHtml(p.pos)}</td>` +
+            `<td>${p.apps}</td>` +
+            `<td>${p.base}</td>` +
+            `<td>${p.cap ? `<strong>+${p.cap}</strong>` : '<span class="muted">0</span>'}</td>` +
+            `<td>${p.tcCount ? `<span class="tc-pill">${cStr}</span>` : `<span class="muted">${cStr}</span>`}</td>` +
+            `<td><strong>${p.total}</strong></td>` +
+            `<td class="muted">${share}%</td>` +
+            `<td><span class="pb-mini-bar" style="--seg:${col}">` +
+              (wB > 0 ? `<span class="seg-base" style="width:${wB.toFixed(1)}%"></span>` : '') +
+              (wC > 0 ? `<span class="seg-cap" style="width:${wC.toFixed(1)}%"></span>` : '') +
+            `</span></td>` +
+          `</tr>`;
+        }).join('');
+      }
+
       function renderWhiskerChart(ranked, leagueAvg) {
         const isFor = stabMode === 'for';
         const bandColor = isFor ? 'var(--accent)' : 'var(--warn)';
@@ -1203,9 +1686,7 @@
         document.getElementById('legend-gw').style.background = bandColor;
 
         const items = ranked.map(st => ({
-          entry: st.entry,
-          team: st.team,
-          manager: st.manager,
+          entry: st.entry, team: st.team, manager: st.manager,
           avg: isFor ? st.avgFor : st.avgAgst,
           sd: isFor ? st.sdFor : st.sdAgst,
           lo: isFor ? st.minFor : st.minAgst,
@@ -1217,9 +1698,7 @@
         else if (stabSort === 'wild') items.sort((a, b) => b.sd - a.sd);
         else items.sort((a, b) => b.avg - a.avg);
 
-        const W = 920;
-        const rowH = 26;
-        const pad = { l: 176, r: 156, t: 24, b: 22 };
+        const W = 920, rowH = 26, pad = { l: 176, r: 156, t: 24, b: 22 };
         const H = pad.t + items.length * rowH + pad.b;
         whiskerSvg.setAttribute('viewBox', `0 0 ${W} ${H}`);
 
@@ -1230,46 +1709,35 @@
         const sx = v => pad.l + ((v - minV) / Math.max(1, maxV - minV)) * plotW;
 
         let svg = '';
-        // Vertical gridlines every 20 pts
         for (let v = minV; v <= maxV; v += 20) {
           const x = sx(v);
           svg += `<line x1="${x}" y1="${pad.t - 6}" x2="${x}" y2="${H - pad.b}" stroke="var(--border)" stroke-width="1"/>`;
           svg += `<text x="${x}" y="${pad.t - 10}" text-anchor="middle" font-size="11" fill="var(--muted)">${v}</text>`;
         }
 
-        // League average dashed line
         const avgX = sx(leagueAvg);
         svg += `<line x1="${avgX}" y1="${pad.t - 6}" x2="${avgX}" y2="${H - pad.b}" stroke="var(--muted)" stroke-dasharray="4 4" opacity="0.75"/>`;
         svg += `<text x="${avgX}" y="${H - 6}" text-anchor="middle" font-size="11" font-weight="600" fill="var(--muted)">League Avg ${leagueAvg.toFixed(1)}</text>`;
 
         items.forEach((it, idx) => {
           const cy = pad.t + idx * rowH + rowH / 2;
-          const isYou = it.entry === HIGHLIGHT_ID;
-          const isSel = it.entry === selectedEntry;
+          const isYou = it.entry === HIGHLIGHT_ID, isSel = it.entry === selectedEntry;
           const xLo = sx(it.lo), xHi = sx(it.hi);
           const xBandL = sx(Math.max(minV, it.avg - it.sd));
           const xBandR = sx(Math.min(maxV, it.avg + it.sd));
           const xAvg = sx(it.avg);
-
-          const tier = it.sd < 15 ? ['Steady', 'var(--good)'] : (it.sd > 20 ? ['Wild', 'var(--bad)'] : ['Mid', 'var(--muted)']);
+          const sdCol = it.sd < 15 ? 'var(--good)' : (it.sd > 20 ? 'var(--bad)' : 'var(--muted)');
           const label = it.team.length > 18 ? it.team.slice(0, 17) + '…' : it.team;
 
           svg += `<g class="w-row" data-entry="${it.entry}">`;
           svg += `<title>${escapeHtml(it.team)} (${escapeHtml(it.manager)}): Avg ${it.avg.toFixed(1)} ±${it.sd.toFixed(1)} · Range ${it.lo}–${it.hi}</title>`;
           svg += `<rect class="w-bg" x="2" y="${cy - rowH / 2 + 1}" width="${W - 4}" height="${rowH - 2}" rx="6" fill="${isSel ? 'var(--selected-bg)' : (isYou ? 'var(--you-bg)' : 'var(--surface-alt)')}" opacity="${isSel || isYou ? '1' : '0'}"/>`;
-
-          // Left team name
           svg += `<text x="${pad.l - 10}" y="${cy + 4}" text-anchor="end" font-size="12" font-weight="${isYou || isSel ? '700' : '500'}" fill="${isYou || isSel ? 'var(--text)' : 'var(--muted)'}">${escapeHtml(label)}${isYou ? ' ★' : ''}</text>`;
-
-          // Min-Max whisker line + end caps
           svg += `<line x1="${xLo}" y1="${cy}" x2="${xHi}" y2="${cy}" stroke="var(--muted)" stroke-width="1.5" opacity="0.5"/>`;
           svg += `<line x1="${xLo}" y1="${cy - 4}" x2="${xLo}" y2="${cy + 4}" stroke="var(--muted)" stroke-width="1.5" opacity="0.6"/>`;
           svg += `<line x1="${xHi}" y1="${cy - 4}" x2="${xHi}" y2="${cy + 4}" stroke="var(--muted)" stroke-width="1.5" opacity="0.6"/>`;
-
-          // ±1 SD band
           svg += `<rect x="${xBandL}" y="${cy - 5.5}" width="${Math.max(4, xBandR - xBandL)}" height="11" rx="5.5" fill="${bandColor}" opacity="0.32"/>`;
 
-          // Individual GW dots (subtle jitter vertically when duplicate values exist)
           const seen = new Map();
           for (const v of it.vals) {
             const count = seen.get(v) || 0;
@@ -1278,11 +1746,8 @@
             svg += `<circle cx="${sx(v).toFixed(1)}" cy="${(cy + dy).toFixed(1)}" r="2.3" fill="${bandColor}" opacity="0.72"/>`;
           }
 
-          // Mean center dot
           svg += `<circle cx="${xAvg.toFixed(1)}" cy="${cy}" r="4.5" fill="var(--text)" stroke="var(--surface)" stroke-width="1.5"/>`;
-
-          // Right-aligned numeric readout + stability tag
-          svg += `<text x="${W - pad.r + 12}" y="${cy + 4}" font-size="12" font-weight="700" fill="var(--text)" style="font-variant-numeric:tabular-nums">${it.avg.toFixed(1)} <tspan fill="${tier[1]}">±${it.sd.toFixed(1)}</tspan></text>`;
+          svg += `<text x="${W - pad.r + 12}" y="${cy + 4}" font-size="12" font-weight="700" fill="var(--text)" style="font-variant-numeric:tabular-nums">${it.avg.toFixed(1)} <tspan fill="${sdCol}">±${it.sd.toFixed(1)}</tspan></text>`;
           svg += `<text x="${W - 8}" y="${cy + 4}" text-anchor="end" font-size="11" fill="var(--muted)" style="font-variant-numeric:tabular-nums">${it.lo}–${it.hi}</text>`;
           svg += `</g>`;
         });
@@ -1294,10 +1759,8 @@
       }
 
       function renderScatter(ranked, leagueAvg) {
-        const W = 520, H = 350;
-        const pad = { l: 46, r: 22, t: 24, b: 38 };
-        const plotW = W - pad.l - pad.r;
-        const plotH = H - pad.t - pad.b;
+        const W = 520, H = 350, pad = { l: 46, r: 22, t: 24, b: 38 };
+        const plotW = W - pad.l - pad.r, plotH = H - pad.t - pad.b;
 
         const minX = Math.floor(Math.min(...ranked.map(r => r.avgFor)) - 1.5);
         const maxX = Math.ceil(Math.max(...ranked.map(r => r.avgFor)) + 1.5);
@@ -1370,9 +1833,7 @@
         ].join('');
 
         const maxScore = Math.max(85, ...st.games.map(g => g.pf));
-        const plotBottom = 18;
-        const plotTop = 8;
-        const plotHeight = 92 - plotBottom - plotTop;
+        const plotBottom = 18, plotTop = 8, plotHeight = 92 - plotBottom - plotTop;
         const yFromVal = v => plotBottom + Math.max(0, Math.min(1, v / maxScore)) * plotHeight;
 
         const bandBot = yFromVal(Math.max(0, st.avgFor - st.sdFor));
@@ -1423,6 +1884,7 @@
         renderInspector(entryId);
         renderWhiskerChart(latestRanked, latestLeagueAvg);
         renderScatter(latestRanked, latestLeagueAvg);
+        renderPlayersTab();
       }
 
       function sortRows(rows, index, type, direction) {
@@ -1497,6 +1959,22 @@
           stabSort = btn.dataset.stabSort;
           for (const b of stabSortBtns) b.setAttribute('aria-pressed', String(b === btn));
           renderWhiskerChart(latestRanked, latestLeagueAvg);
+        });
+      }
+
+      for (const btn of pSortBtns) {
+        btn.addEventListener('click', () => {
+          pSort = btn.dataset.psort;
+          for (const b of pSortBtns) b.setAttribute('aria-pressed', String(b === btn));
+          renderPlayersTab();
+        });
+      }
+
+      for (const btn of pGroupBtns) {
+        btn.addEventListener('click', () => {
+          pGroup = btn.dataset.pgroup;
+          for (const b of pGroupBtns) b.setAttribute('aria-pressed', String(b === btn));
+          renderPlayersTab();
         });
       }
 
